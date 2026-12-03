@@ -44,36 +44,77 @@ export function parsePictureSize(value: string): Size | null {
 }
 
 /**
- * Elige la resolucion de mayor area entre las que ofrece la camara.
+ * Techo de pixeles que se le pide a la camara.
  *
- * Se ordena por area y no por ancho porque un sensor puede publicar tanto 4:3
+ * POR QUE EXISTE UN TECHO. Un sensor Quad-Bayer de 50 Mpx no trabaja a 50 Mpx:
+ * junta los pixeles de cuatro en cuatro y entrega unos 12, que es lo que guarda
+ * la propia camara del telefono. Los 50 Mpx son un modo aparte que hay que
+ * pedir a proposito, y pedirlo a la vez que la vista previa en vivo cerraba la
+ * aplicacion nada mas abrir la camara en un Redmi Note 12 Pro y en un Galaxy
+ * S23 —los dos con ese tipo de sensor— mientras en el telefono de referencia
+ * del proyecto, de 12 Mpx, no podia ocurrir: su lista no llega tan arriba.
+ *
+ * DE DONDE SALE EL NUMERO. Veinte millones deja pasar los modos agrupados de
+ * cualquier sensor grande (12, 16, 20 Mpx) y descarta los de resolucion
+ * completa (48 Mpx y mas), que son los que piden el modo especial.
+ *
+ * QUE NO CUESTA. El aviso de resolucion pide 8 pixeles por milimetro sobre 250
+ * mm de papel, o sea unos 2000 pixeles de ancho en el recorte. Veinte millones
+ * dan de sobra: un 12 Mpx son 4000 de ancho, el doble del minimo.
+ */
+export const MAX_CAPTURE_PIXELS = 20_000_000;
+
+/** Una resolucion interpretada, junto a la cadena con la que se la pide. */
+interface Candidate {
+  readonly value: string;
+  readonly area: number;
+}
+
+/**
+ * Elige la mayor resolucion que no pase de `MAX_CAPTURE_PIXELS`.
+ *
+ * Se compara por area y no por ancho porque un sensor puede publicar tanto 4:3
  * como 16:9, y el 16:9 mas ancho suele tener menos pixeles totales: recorta
  * arriba y abajo en vez de anadir detalle. Lo que interesa aqui es cuantos
  * pixeles caen sobre cada milimetro de papel, y eso lo da el area.
+ *
+ * Si TODAS pasan del techo se devuelve la menor en lugar de null: null deja a
+ * la camara en su tamano por defecto, que es la perdida de resolucion que este
+ * modulo existe para evitar.
  *
  * La proporcion elegida no rompe el encuadre: computeCropRegion deriva la
  * transformacion del tamano real de la foto, que capturePhoto lee del resultado
  * y no de esta eleccion.
  *
  * @param available Resoluciones publicadas por la camara.
- * @returns La cadena original de la mayor, o null si ninguna es interpretable.
+ * @returns La cadena original de la elegida, o null si ninguna es interpretable.
  */
 export function selectLargestPictureSize(available: readonly string[]): string | null {
-  let best: string | null = null;
-  let bestArea = 0;
+  const byArea = measurable(available).sort((first, second) => first.area - second.area);
+  const withinBudget = byArea.filter((candidate) => candidate.area <= MAX_CAPTURE_PIXELS);
+  const chosen = withinBudget.length > 0 ? withinBudget[withinBudget.length - 1] : byArea[0];
 
-  for (const candidate of available) {
-    const size = parsePictureSize(candidate);
-    if (size === null) {
-      continue;
-    }
+  return chosen?.value ?? null;
+}
 
-    const area = size.width * size.height;
-    if (area > bestArea) {
-      best = candidate;
-      bestArea = area;
+/**
+ * Quedarse con las resoluciones que se entienden, ya medidas.
+ *
+ * Devuelve un array nuevo porque quien lo recibe lo ordena, y ordenar el que
+ * llego de la camara seria modificar un argumento ajeno.
+ *
+ * @param available Resoluciones publicadas por la camara.
+ * @returns Las interpretables, con su area en pixeles.
+ */
+function measurable(available: readonly string[]): Candidate[] {
+  const candidates: Candidate[] = [];
+
+  for (const value of available) {
+    const size = parsePictureSize(value);
+    if (size !== null) {
+      candidates.push({ value, area: size.width * size.height });
     }
   }
 
-  return best;
+  return candidates;
 }
