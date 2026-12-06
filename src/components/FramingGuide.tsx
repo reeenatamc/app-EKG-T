@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import type { Rect } from '@/camera/framing';
 import { useReducedMotion } from '@/design/a11y';
 import { timing } from '@/design/motion';
-import { motion, opacity, paperDark, radius, scrim, size } from '@/design/tokens';
+import { cameraChrome, motion, opacity, radius, scrim, size } from '@/design/tokens';
 
 interface FramingGuideProps {
   readonly frame: Rect;
@@ -61,8 +61,12 @@ export function FramingGuide({ frame, isAligned }: FramingGuideProps) {
       <View style={[styles.dimmed, bands.left]} />
       <View style={[styles.dimmed, bands.right]} />
 
-      <View style={[styles.frame, styles.searching, toFrameStyle(frame)]} />
-      <Animated.View style={[styles.frame, styles.aligned, toFrameStyle(frame), alignedStyle]} />
+      <View style={[styles.frame, styles.searching, toFrameStyle(frame)]}>
+        <CornerMarks width={size.frameBorder} />
+      </View>
+      <Animated.View style={[styles.frame, toFrameStyle(frame), alignedStyle]}>
+        <CornerMarks width={size.frameBorderAligned} />
+      </Animated.View>
     </View>
   );
 }
@@ -70,6 +74,38 @@ export function FramingGuide({ frame, isAligned }: FramingGuideProps) {
 /**
  * Calcula las cuatro bandas que oscurecen el area exterior al marco.
  */
+const CORNERS = [
+  { top: 0, left: 0, borderTopWidth: 1, borderLeftWidth: 1, borderTopLeftRadius: 1 },
+  { top: 0, right: 0, borderTopWidth: 1, borderRightWidth: 1, borderTopRightRadius: 1 },
+  { bottom: 0, left: 0, borderBottomWidth: 1, borderLeftWidth: 1, borderBottomLeftRadius: 1 },
+  { bottom: 0, right: 0, borderBottomWidth: 1, borderRightWidth: 1, borderBottomRightRadius: 1 },
+] as const;
+
+/**
+ * Las cuatro marcas finas de esquina del encuadre, en blanco.
+ *
+ * Sustituyen al marco entero: cuatro esquinas dicen donde va la hoja sin tapar
+ * lo que hay dentro. Cada marca escala a su grosor los unos de `CORNERS`.
+ *
+ * @param width Grosor del trazo.
+ * @returns Las marcas.
+ */
+function CornerMarks({ width }: { readonly width: number }) {
+  return CORNERS.map((corner, k) => {
+    const scaled = Object.fromEntries(
+      Object.entries(corner).map(([key, value]) => [
+        key,
+        key.endsWith('Radius')
+          ? radius.chip * value
+          : key.endsWith('Width')
+            ? width * value
+            : value,
+      ]),
+    );
+    return <View key={k} style={[styles.corner, scaled]} />;
+  });
+}
+
 function computeDimmedBands(frame: Rect): Record<'top' | 'bottom' | 'left' | 'right', ViewStyle> {
   return {
     top: { top: 0, left: 0, right: 0, height: frame.y },
@@ -84,12 +120,13 @@ function toFrameStyle(frame: Rect): ViewStyle {
 }
 
 const styles = StyleSheet.create({
-  dimmed: { position: 'absolute', backgroundColor: scrim.strong },
-  frame: {
+  dimmed: { position: 'absolute', backgroundColor: scrim.soft },
+  frame: { position: 'absolute' },
+  searching: { opacity: opacity.guideIdle },
+  corner: {
     position: 'absolute',
-    borderColor: paperDark.textHigh,
-    borderRadius: radius.chip,
+    width: cameraChrome.corner,
+    height: cameraChrome.corner,
+    borderColor: cameraChrome.ink,
   },
-  searching: { borderWidth: size.frameBorder, opacity: opacity.guideIdle },
-  aligned: { borderWidth: size.frameBorderAligned },
 });

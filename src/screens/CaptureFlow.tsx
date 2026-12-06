@@ -9,7 +9,6 @@ import { createAnonymousId } from '@/capture/createStudyId';
 import { cropToQuad, type PreparedImage } from '@/capture/prepareStudy';
 import { submitStudy, type StudyDraft } from '@/capture/submitStudy';
 import { useUploadQueue } from '@/capture/uploadQueue';
-import { Background } from '@/design/Background';
 import { playHaptic } from '@/design/haptics';
 import { CameraScreen } from '@/screens/CameraScreen';
 import { ConfirmScreen } from '@/screens/ConfirmScreen';
@@ -92,8 +91,9 @@ interface PhotoStageProps {
  * @returns El paso renderizado sobre su fondo.
  */
 function PhotoStage({ stage, mount, flow }: PhotoStageProps) {
+  // Cada pantalla monta su propio fondo con `Screen`.
   return (
-    <Background>
+    <>
       {stage.kind === 'review' ? (
         <ReviewScreen
           // Una foto girada es otra foto: otras medidas y otro marco. Con la clave
@@ -116,7 +116,7 @@ function PhotoStage({ stage, mount, flow }: PhotoStageProps) {
           onSubmit={(draft) => flow.submit(stage.photo, stage.image, draft)}
         />
       )}
-    </Background>
+    </>
   );
 }
 
@@ -205,31 +205,7 @@ function useCaptureFlow(): CaptureFlowControls {
     },
     isCropping: crop.isBusy,
     hasCropFailed: crop.hasFailed,
-
-    capture: (photo) => setStage({ kind: 'review', photo }),
-
-    discard: (photo) => {
-      trial.retake();
-      discardCapture(photo);
-      setStage({ kind: 'camera' });
-    },
-
-    // Comparte la tarea del recorte: las dos rehacen la imagen y no deben
-    // solaparse. Si no sale, la foto de antes sigue en pantalla y lo dice.
-    rotate: (photo) => {
-      trial.rotate();
-      crop.run(() => rotateAndReview(photo, setStage));
-    },
-
-    // Si no sale no se avanza y no se pierde nada: la revision sigue en pantalla
-    // con las esquinas donde estaban, y ahora ademas lo dice.
-    adjust: (photo, quad) => crop.run(() => cropAndAdvance(photo, quad, setStage)),
-
-    back: (photo, image) => {
-      discardCapture(image);
-      setStage({ kind: 'review', photo });
-    },
-
+    ...photoActions(setStage, crop.run, trial),
     submit: (photo, image, draft) => {
       const sheet = trial.finish();
       const finalDraft: StudyDraft = sheet
@@ -237,11 +213,39 @@ function useCaptureFlow(): CaptureFlowControls {
         : draft;
       addToQueue(submitStudy(image, finalDraft, new Date()));
       discardCapture(photo);
-      // El unico acierto que se confirma con vibracion en toda la aplicacion.
-      // La pantalla se cierra en el mismo gesto, asi que sin esto el envio se
-      // parece demasiado a cancelar.
       playHaptic('success');
       goBack();
+    },
+  };
+}
+
+type PhotoActions = Pick<CaptureFlowControls, 'capture' | 'discard' | 'rotate' | 'adjust' | 'back'>;
+
+/**
+ * Lo que se hace con la foto entre la camara y el envio: repetirla, girarla,
+ * recortarla o volver a las esquinas. Repetir y girar cuentan para las medidas
+ * de uso del modo prueba.
+ */
+function photoActions(
+  setStage: Dispatch<SetStateAction<Stage>>,
+  run: (task: () => Promise<void>) => void,
+  trial: { readonly retake: () => void; readonly rotate: () => void },
+): PhotoActions {
+  return {
+    capture: (photo) => setStage({ kind: 'review', photo }),
+    discard: (photo) => {
+      trial.retake();
+      discardCapture(photo);
+      setStage({ kind: 'camera' });
+    },
+    rotate: (photo) => {
+      trial.rotate();
+      run(() => rotateAndReview(photo, setStage));
+    },
+    adjust: (photo, quad) => run(() => cropAndAdvance(photo, quad, setStage)),
+    back: (photo, image) => {
+      discardCapture(image);
+      setStage({ kind: 'review', photo });
     },
   };
 }

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/design/theme';
+import { GroupLabel } from '@/components/ui/SectionHeader';
 import { gap } from '@/design/tokens';
-import { type } from '@/design/type';
 
 interface SettingsSectionProps {
   readonly title: string;
@@ -11,23 +10,21 @@ interface SettingsSectionProps {
 }
 
 /**
- * Bloque de ajustes con encabezado.
+ * Seccion con su etiqueta pequena en gris encima, como «Accesibilidad» o
+ * «Calibración».
  *
- * @param title Nombre del bloque.
- * @param children Filas del bloque.
- * @returns El bloque renderizado.
+ * @param props Titulo y contenido.
+ * @returns La seccion.
  */
 export function SettingsSection({ title, children }: SettingsSectionProps) {
-  const theme = useTheme();
-
   return (
-    <View style={styles.section}>
-      <Text style={[type.section, { color: theme.textHigh }]}>{title}</Text>
-      {children}
+    <View>
+      <GroupLabel text={title} />
+      <View style={styles.body}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: gap.md },
+  body: { gap: gap.sm },
 });

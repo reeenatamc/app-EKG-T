@@ -36,6 +36,9 @@ export const CAMERA_TEXT = {
    * salida en pantalla, solo el botón físico de Android.
    */
   closeLabel: 'Cerrar la cámara',
+  formatLabel: 'Formato de la hoja',
+  formatHint: 'Toca para cambiar el formato',
+  formatClose: 'Cerrar la lista de formatos',
   /**
    * Avisos de acción fallida, en una línea.
    *
@@ -192,6 +195,9 @@ export const REVIEW_TEXT = {
   rotate: 'Girar la imagen',
   discard: 'Repetir la foto',
   continueAction: 'Continuar',
+  continueSwipe: 'Desliza para continuar',
+  discardShort: 'Repetir foto',
+  resetShort: 'Usar entera',
   imageLabel: 'Fotografía del electrocardiograma con las esquinas ajustables',
   /**
    * El recorte no salió.
@@ -231,6 +237,8 @@ export const CONFIRM_TEXT = {
   identityHint:
     'Se genera solo. Puedes sustituirlo por el código de tu propio registro. No escribas nombres de pacientes: esta aplicación no los pide ni los guarda.',
   submit: 'Enviar estudio',
+  submitSwipe: 'Desliza para enviar',
+  label: 'Revisión',
   back: 'Volver a las esquinas',
 } as const;
 

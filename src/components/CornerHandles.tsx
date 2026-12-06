@@ -7,7 +7,7 @@ import type { Rect } from '@/camera/framing';
 import type { Point } from '@/camera/quad';
 import type { QuadCorners } from '@/camera/useQuadCorners';
 import { CORNER_LABELS } from '@/constants/captureText';
-import { opacity, paperDark, radius, size } from '@/design/tokens';
+import { cameraChrome, opacity, radius, size, ui } from '@/design/tokens';
 
 interface CornerHandlesProps {
   readonly corners: QuadCorners['corners'];
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     // El origen en el extremo izquierdo es lo que permite que trasladar lleve
     // el principio del segmento a la esquina y escalar lo estire hasta la otra.
     transformOrigin: 'left center',
-    backgroundColor: paperDark.textHigh,
+    backgroundColor: cameraChrome.ink,
   },
   edgeInvalid: { opacity: opacity.disabled },
   handle: {
@@ -209,8 +209,10 @@ const styles = StyleSheet.create({
     width: size.cornerHandleDot,
     height: size.cornerHandleDot,
     borderRadius: radius.pill,
-    backgroundColor: paperDark.textHigh,
-    borderWidth: size.frameBorder,
-    borderColor: paperDark.canvas,
+    // Punto blanco con anillo carmin: el carmin aqui es detalle, como pide el
+    // rediseno, y se lee sobre cualquier foto porque el blanco lo separa.
+    backgroundColor: cameraChrome.ink,
+    borderWidth: size.frameBorderAligned,
+    borderColor: ui.light.accent,
   },
 });

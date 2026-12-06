@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
-import type { CapturedPhoto, PhotoSource } from '@/camera/capturePhoto';
+import type { CapturedPhoto } from '@/camera/capturePhoto';
 import { computeContainRect, type Rect, type Size } from '@/camera/framing';
 import {
   mapQuad,
@@ -16,14 +16,16 @@ import { useQuadCorners, type CornerValues } from '@/camera/useQuadCorners';
 import { Button } from '@/components/ui/Button';
 import { CornerHandles } from '@/components/CornerHandles';
 import { IconButton } from '@/components/ui/IconButton';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader, ScreenTitle } from '@/components/ui/ScreenHeader';
+import { SwipeButton } from '@/components/ui/SwipeButton';
 import { Notice } from '@/components/Notice';
 import { PerspectivePreview } from '@/components/PerspectivePreview';
 import { REVIEW_TEXT } from '@/constants/captureText';
 import { reviewCopyFor } from '@/capture/reviewCopy';
 import { useTheme } from '@/design/theme';
-import { gap, radius } from '@/design/tokens';
+import { gap, shape } from '@/design/tokens';
 import { type } from '@/design/type';
-import { useSafePadding } from '@/shell/safePadding';
 
 interface ReviewScreenProps {
   readonly photo: CapturedPhoto;
@@ -54,47 +56,35 @@ interface ReviewScreenProps {
  * @param onConfirm Acepta el recorte, con las esquinas en pixeles de la foto.
  * @returns La pantalla de revision.
  */
-export function ReviewScreen({
-  photo,
-  isCropping,
-  hasCropFailed,
-  onDiscard,
-  onRotate,
-  onConfirm,
-}: ReviewScreenProps) {
+export function ReviewScreen(props: ReviewScreenProps) {
+  const { photo, isCropping, onDiscard, onRotate, onConfirm } = props;
   const review = useReviewState(photo);
-  const safe = useSafePadding();
+  const copy = reviewCopyFor(photo.source);
+  const canContinue = review.isValid && !isCropping;
 
   return (
-    <View style={[styles.container, safe]}>
-      <ReviewHeader source={photo.source} onRotate={isCropping ? null : onRotate} />
-
+    <Screen
+      scroll={false}
+      header={<ReviewHeader onBack={onDiscard} onRotate={isCropping ? null : onRotate} />}
+      foot={
+        <ReviewActions
+          canContinue={canContinue}
+          resetLabel={copy.reset}
+          onDiscard={onDiscard}
+          onConfirm={() => onConfirm(review.readInPhotoPixels())}
+          onReset={review.resetCorners}
+        />
+      }
+    >
+      <ScreenTitle title={copy.title} subtitle={copy.hint} />
+      {props.hasCropFailed ? (
+        <Notice title={REVIEW_TEXT.cropFailure.title} action={REVIEW_TEXT.cropFailure.action} />
+      ) : null}
       <CropWorkspace uri={photo.uri} review={review} />
-
-      <ReviewActions
-        canContinue={review.isValid && !isCropping}
-        hasCropFailed={hasCropFailed}
-        source={photo.source}
-        onDiscard={onDiscard}
-        onConfirm={() => onConfirm(review.readInPhotoPixels())}
-        onReset={review.resetCorners}
-      />
-    </View>
+    </Screen>
   );
 }
 
-/**
- * Las dos vistas del mismo recorte: la foto con las esquinas y la previa ya
- * enderezada.
- *
- * Van juntas porque se leen juntas —se mueve una esquina y se comprueba abajo
- * que la previa mejora— y porque separarlas dejaba a la pantalla con cinco
- * bloques sueltos y sin jerarquia.
- *
- * @param uri Ruta de la foto.
- * @param review Estado de la revision.
- * @returns El area de trabajo del recorte.
- */
 function CropWorkspace({ uri, review }: { readonly uri: string; readonly review: ReviewState }) {
   return (
     <>
@@ -134,26 +124,22 @@ function CropWorkspace({ uri, review }: { readonly uri: string; readonly review:
  * @param onRotate Gira la foto, o null mientras no se puede.
  * @returns La cabecera de la revision.
  */
-function ReviewHeader({
-  source,
-  onRotate,
-}: {
-  readonly source: PhotoSource;
+interface ReviewHeaderProps {
+  readonly onBack: () => void;
   readonly onRotate: (() => void) | null;
-}) {
-  const theme = useTheme();
-  const copy = reviewCopyFor(source);
+}
 
+/** Volver repite la foto; a la derecha, girar la imagen un cuarto de vuelta. */
+function ReviewHeader({ onBack, onRotate }: ReviewHeaderProps) {
   return (
-    <View style={styles.header}>
-      <View style={styles.headerText}>
-        <Text style={[type.h1, { color: theme.textHigh }]}>{copy.title}</Text>
-        <Text style={[type.caption, { color: theme.textLow }]}>{copy.hint}</Text>
-      </View>
-      {onRotate === null ? null : (
-        <IconButton icon="refresh" label={REVIEW_TEXT.rotate} onPress={onRotate} />
-      )}
-    </View>
+    <ScreenHeader
+      onBack={onBack}
+      right={
+        onRotate === null ? undefined : (
+          <IconButton icon="refresh" label={REVIEW_TEXT.rotate} onPress={onRotate} />
+        )
+      }
+    />
   );
 }
 
@@ -207,7 +193,7 @@ function previewQuadOf(adjusted: AdjustedQuad | null, initialRect: Rect, display
  * @returns El estado de la revision y sus acciones.
  */
 function useReviewState(photo: CapturedPhoto): ReviewState {
-  const [container, setContainer] = useState<Size | null>(null);
+  const { container, measure } = useContainerSize();
   const { displayed, scale, initialRect } = useReviewGeometry(photo, container);
   const { corners, isValid, read, reset } = useQuadCorners(initialRect);
   // Se guarda junto al area en la que se leyo. Las esquinas son puntos de
@@ -227,15 +213,7 @@ function useReviewState(photo: CapturedPhoto): ReviewState {
     // objeto nuevo cada vez: guardarlo tal cual renderizaba de nuevo toda la
     // pantalla por nada, y arrastraba consigo el recolocado de las esquinas.
     // Devolver el anterior hace que React se ahorre la actualizacion entera.
-    measure: (event) => {
-      const { width, height } = event.nativeEvent.layout;
-
-      setContainer((previous) =>
-        previous !== null && previous.width === width && previous.height === height
-          ? previous
-          : { width, height },
-      );
-    },
+    measure,
     settle: () => setAdjusted({ quad: read(), bounds: displayed }),
     resetCorners: () => {
       reset();
@@ -251,6 +229,20 @@ function useReviewState(photo: CapturedPhoto): ReviewState {
       return scaleQuad(translateQuadToOrigin(quad, displayed), 1 / scale);
     },
   };
+}
+
+/** Tamano del lienzo de recorte, sin renders de mas si no cambia. */
+function useContainerSize() {
+  const [container, setContainer] = useState<Size | null>(null);
+  const measure = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setContainer((previous) =>
+      previous !== null && previous.width === width && previous.height === height
+        ? previous
+        : { width, height },
+    );
+  };
+  return { container, measure };
 }
 
 interface CropStageProps {
@@ -324,7 +316,11 @@ function RectifiedFeedback({
   const theme = useTheme();
 
   if (!isValid) {
-    return <Text style={[type.caption, { color: theme.textHigh }]}>{REVIEW_TEXT.crossedQuad}</Text>;
+    return (
+      <Text style={[type.textStrong, styles.crossed, { color: theme.textHigh }]}>
+        {REVIEW_TEXT.crossedQuad}
+      </Text>
+    );
   }
 
   if (containerWidth === null) {
@@ -343,62 +339,38 @@ function RectifiedFeedback({
 
 interface ReviewActionsProps {
   readonly canContinue: boolean;
-  readonly hasCropFailed: boolean;
-  readonly source: PhotoSource;
+  readonly resetLabel: string;
   readonly onDiscard: () => void;
   readonly onConfirm: () => void;
   readonly onReset: () => void;
 }
 
 /**
- * Las tres salidas de la revision.
- *
- * Continuar se deshabilita cuando las esquinas se han cruzado, porque en ese
- * caso no existe un recorte que enviar. No es un juicio sobre la calidad de la
- * foto sino una imposibilidad geometrica: es la unica situacion de todo el
- * modulo en la que se impide avanzar.
- *
- * Tambien queda desactivado mientras el recorte se prepara, que no es lo mismo:
- * ahi no se impide nada, solo se evita que dos toques seguidos lancen dos
- * recortes de la misma foto.
- *
- * CADA BOTON VA EN UNA FILA, tambien el de reiniciar que va solo. Button se
- * reparte el espacio con flex, y suelto en esta columna se repartia el ALTO con la
- * foto: salia como un ovalo que ocupaba media pantalla.
- *
- * EL AVISO DEL RECORTE FALLIDO VIVE AQUI, pegado al boton que no funciono.
- * Puesto arriba de la pantalla habria quedado fuera de vista justo cuando hace
- * falta, porque el dedo y la mirada estan abajo.
+ * Pie de la pantalla: deslizar para seguir y, debajo, repetir la foto o
+ * devolver las esquinas a su sitio.
  */
 function ReviewActions({
   canContinue,
-  hasCropFailed,
-  source,
+  resetLabel,
   onDiscard,
   onConfirm,
   onReset,
 }: ReviewActionsProps) {
-  // "Volver al encuadre" nombra algo que en la galeria no ocurrio: nadie encuadro
-  // nada, se eligio un archivo.
-  const { reset: resetLabel } = reviewCopyFor(source);
-
   return (
     <>
-      {hasCropFailed ? (
-        <Notice title={REVIEW_TEXT.cropFailure.title} action={REVIEW_TEXT.cropFailure.action} />
-      ) : null}
-
+      <SwipeButton
+        label={REVIEW_TEXT.continueSwipe}
+        onConfirm={onConfirm}
+        disabled={!canContinue}
+      />
       <View style={styles.actions}>
-        <Button label={REVIEW_TEXT.discard} onPress={onDiscard} variant="secondary" />
         <Button
-          label={REVIEW_TEXT.continueAction}
-          onPress={onConfirm}
-          variant="primary"
-          disabled={!canContinue}
+          label={REVIEW_TEXT.discardShort}
+          onPress={onDiscard}
+          variant="secondary"
+          style={styles.half}
         />
-      </View>
-      <View style={styles.actions}>
-        <Button label={resetLabel} onPress={onReset} variant="secondary" />
+        <Button label={resetLabel} onPress={onReset} variant="secondary" style={styles.half} />
       </View>
     </>
   );
@@ -453,9 +425,14 @@ function useReviewGeometry(photo: CapturedPhoto, container: Size | null): Review
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: gap.xl, gap: gap.md },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: gap.md },
-  headerText: { flex: 1, gap: gap.xs },
-  stage: { flex: 1, borderRadius: radius.tile, overflow: 'hidden' },
-  actions: { flexDirection: 'row', gap: gap.md },
+  stage: {
+    flex: 1,
+    marginTop: gap.lg,
+    borderRadius: shape.card,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+  },
+  actions: { flexDirection: 'row', gap: gap.sm },
+  half: { flex: 1 },
+  crossed: { marginTop: gap.md },
 });

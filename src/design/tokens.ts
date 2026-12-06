@@ -367,7 +367,16 @@ export const cameraChrome = {
   bar: 'rgba(20, 20, 20, 0.35)',
   barBorder: 'rgba(255, 255, 255, 0.14)',
   message: 'rgba(0, 0, 0, 0.3)',
+  /** Lista de formatos abierta sobre la camara. */
+  sheet: 'rgba(20, 20, 22, 0.92)',
   ink: '#FFFFFF',
+  /** Texto secundario sobre la camara. */
+  inkSoft: 'rgba(255, 255, 255, 0.72)',
+  /** Alto de la barra inferior con galeria, disparador y nivel. */
+  barHeight: 116,
+  barRadius: 28,
+  /** Lado y grosor de las marcas de esquina del encuadre. */
+  corner: 28,
 } as const;
 
 /**
@@ -428,6 +437,8 @@ export const control = {
   icon: 20,
   iconSmall: 16,
   focusRing: 1.5,
+  /** Marca cuadrada de «la foto sirve». */
+  badge: 24,
 } as const;
 
 /** Rellenos finos del rediseno que no caen en la escala de `gap`. */
@@ -459,6 +470,8 @@ export const layout = {
   twelveLead: 250,
   /** Aire sobre el saludo del cierre de la prueba, que no lleva cabecera. */
   thanksTop: 70,
+  /** Foto enderezada en la revision antes de enviar. */
+  reviewPhoto: 180,
 } as const;
 
 /**
@@ -568,7 +581,7 @@ export const size = {
   /** Area agarrable de una esquina de recorte. Igual al minimo tactil de §7. */
   cornerHandle: 44,
   /** Punto visible de la esquina, centrado en su area agarrable. */
-  cornerHandleDot: 18,
+  cornerHandleDot: 24,
   /** Diametro del nivel de burbuja que indica la inclinacion. */
   levelOuter: 56,
   /** Diametro de la zona central que corresponde a un encuadre alineado. */

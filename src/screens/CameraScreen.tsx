@@ -18,11 +18,11 @@ import { CameraMessages } from '@/components/CameraMessages';
 import { CaptureControls } from '@/components/CaptureControls';
 import { IconButton } from '@/components/ui/IconButton';
 import { FramingGuide } from '@/components/FramingGuide';
-import { MountChips } from '@/components/MountChips';
+import { FormatSelect } from '@/components/FormatSelect';
 import { TiltIndicator } from '@/components/TiltIndicator';
 import { CAMERA_TEXT } from '@/constants/captureText';
 import { playHaptic } from '@/design/haptics';
-import { gap, paperDark, size } from '@/design/tokens';
+import { gap, size, ui } from '@/design/tokens';
 
 interface CameraScreenProps {
   readonly onCaptured: (photo: CapturedPhoto) => void;
@@ -147,8 +147,10 @@ function TopBar({ mount, onMountChange, onClose }: Omit<CameraChromeProps, 'stag
     <View style={[styles.top, { paddingTop: insets.top + gap.md }]}>
       <IconButton icon="close" label={CAMERA_TEXT.closeLabel} onPress={onClose} tone="camera" />
       <View style={styles.mounts}>
-        <MountChips value={mount} onChange={onMountChange} />
+        <FormatSelect value={mount} onChange={onMountChange} />
       </View>
+      {/* Hueco del tamano del boton de cerrar, para que el formato quede centrado. */}
+      <View style={styles.balance} />
     </View>
   );
 }
@@ -315,8 +317,8 @@ function useShutter(
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: paperDark.canvas },
-  // El aspa y los montajes comparten fila: la franja de arriba es la unica
+  container: { flex: 1, backgroundColor: ui.dark.groundBottom },
+  // El aspa y el formato comparten fila: la franja de arriba es la unica
   // banda libre que deja la guia de encuadre, y dos bandas apiladas se comerian
   // el encuadre que el usuario tiene que ver.
   top: {
@@ -326,8 +328,10 @@ const styles = StyleSheet.create({
     top: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: gap.lg,
+    paddingHorizontal: gap.lg,
+    gap: gap.md,
   },
-  // Los montajes se quedan con el ancho sobrante y siguen desplazandose dentro.
-  mounts: { flex: 1 },
+  // El formato es un solo boton centrado entre el aspa y un hueco de su tamano.
+  mounts: { flex: 1, alignItems: 'center' },
+  balance: { width: size.touchTarget },
 });

@@ -98,10 +98,11 @@ function ButtonContent({ label, color, variant, busy, icon }: ContentProps) {
     <View style={styles.content}>
       {icon === undefined ? null : <Icon name={icon} color={color} />}
       <Text
-        numberOfLines={1}
+        numberOfLines={2}
         style={[
           variant === 'link' || variant === 'quiet' ? type.textStrong : type.button,
           variant === 'link' ? styles.underline : null,
+          styles.center,
           { color },
         ]}
       >
@@ -153,5 +154,6 @@ const styles = StyleSheet.create({
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: gap.sm },
   underline: { textDecorationLine: 'underline' },
+  center: { textAlign: 'center' },
   disabled: { opacity: opacity.disabled },
 });

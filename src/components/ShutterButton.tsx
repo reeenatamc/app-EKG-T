@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { CAMERA_SCREEN_TEXT } from '@/constants/text';
-import { opacity, paperDark, size } from '@/design/tokens';
+import { cameraChrome, opacity, size } from '@/design/tokens';
 
 interface ShutterButtonProps {
   readonly onPress: () => void;
@@ -37,7 +37,7 @@ export function ShutterButton({ onPress, busy, disabled }: ShutterButtonProps) {
     >
       {({ pressed }) => (
         <View style={[styles.core, pressed ? styles.corePressed : null]}>
-          {busy ? <ActivityIndicator color={paperDark.canvas} /> : null}
+          {busy ? <ActivityIndicator color={cameraChrome.sheet} /> : null}
         </View>
       )}
     </Pressable>
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     height: size.shutterOuter,
     borderRadius: size.shutterOuter / 2,
     borderWidth: size.frameBorder,
-    borderColor: paperDark.textHigh,
+    borderColor: cameraChrome.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     width: size.shutterInner,
     height: size.shutterInner,
     borderRadius: size.shutterInner / 2,
-    backgroundColor: paperDark.textHigh,
+    backgroundColor: cameraChrome.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },

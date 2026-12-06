@@ -6,7 +6,7 @@ import type { QuarterTurn } from '@/camera/turn';
 import { IconButton } from '@/components/ui/IconButton';
 import { ShutterButton } from '@/components/ShutterButton';
 import { CAMERA_TEXT } from '@/constants/captureText';
-import { gap, size } from '@/design/tokens';
+import { cameraChrome, layout, size } from '@/design/tokens';
 
 interface CaptureControlsProps {
   readonly isReady: boolean;
@@ -50,7 +50,7 @@ export function CaptureControls({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.controls, { bottom: insets.bottom + gap.xl }]}>
+    <View style={[styles.controls, { bottom: insets.bottom + layout.footInset }]}>
       <View style={[styles.side, { transform: [{ rotate: `${turn}deg` }] }]}>
         <IconButton
           icon="gallery"
@@ -66,13 +66,20 @@ export function CaptureControls({
 }
 
 const styles = StyleSheet.create({
+  // Barra de vidrio oscuro sobre el video: galeria, disparador y nivel.
   controls: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: layout.footInset,
+    right: layout.footInset,
+    height: cameraChrome.barHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-around',
+    borderRadius: cameraChrome.barRadius,
+    borderCurve: 'continuous',
+    borderWidth: size.hairline,
+    borderColor: cameraChrome.barBorder,
+    backgroundColor: cameraChrome.bar,
   },
   // Los dos lados miden lo mismo aunque uno este vacio: asi el obturador queda
   // centrado tambien en un telefono sin sensor de movimiento.
