@@ -20,7 +20,7 @@ import { computeGridGeometry } from '@/ecg/grid';
 import type { EcgSignal, LeadName } from '@/ecg/signal';
 import { cellAt, computeViewerLayout, type ViewerCell } from '@/ecg/viewerLayout';
 import { useTheme, type Theme } from '@/design/theme';
-import { gap, opacity, radius } from '@/design/tokens';
+import { gap, opacity, shape } from '@/design/tokens';
 import { type } from '@/design/type';
 
 interface TwelveLeadViewerProps {
@@ -111,9 +111,7 @@ function ZoomableSheet({
   return (
     <>
       <SheetCanvas {...{ signal, layout, grid, theme, focusedLeads }} onPressCell={setZoomed} />
-      <Text style={[type.caption, styles.hint, { color: theme.textLow }]}>
-        {STUDY_TEXT.zoomHint}
-      </Text>
+      <Text style={[type.small, styles.hint, { color: theme.textLow }]}>{STUDY_TEXT.zoomHint}</Text>
       <LeadZoomModal
         cell={zoomed}
         signal={signal}
@@ -295,7 +293,7 @@ function LeadCell({ cell, signal, layout, theme, isFocused }: LeadCellProps) {
 }
 
 const styles = StyleSheet.create({
-  surface: { borderRadius: radius.tile, overflow: 'hidden' },
+  surface: { borderRadius: shape.thumb, overflow: 'hidden' },
   label: { position: 'absolute' },
   hint: { padding: gap.sm },
 });

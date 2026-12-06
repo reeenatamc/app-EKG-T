@@ -55,6 +55,6 @@ export function StudyReportActions({ study, analysis }: StudyReportActionsProps)
 const styles = StyleSheet.create({
   // El aviso va encima de los botones y no al lado: es una linea de texto, y en
   // fila con un boton se leeria como su etiqueta.
-  block: { gap: gap.md },
+  block: { gap: gap.md, marginTop: gap.lg },
   actions: { flexDirection: 'row', gap: gap.md },
 });

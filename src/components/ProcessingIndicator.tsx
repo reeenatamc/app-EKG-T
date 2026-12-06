@@ -13,7 +13,7 @@ import { STATUS_DETAIL, STATUS_TEXT } from '@/constants/studyText';
 import { useReducedMotion } from '@/design/a11y';
 import { BEAT_PATH, BEAT_VIEWBOX } from '@/design/beatPath';
 import { useTheme } from '@/design/theme';
-import { gap, radius, size } from '@/design/tokens';
+import { gap, size } from '@/design/tokens';
 import { type } from '@/design/type';
 
 interface ProcessingIndicatorProps {
@@ -54,16 +54,19 @@ export function ProcessingIndicator({ isQueued }: ProcessingIndicatorProps) {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.surface }]}
+      style={styles.container}
       onLayout={handleLayout}
+      accessible
       accessibilityLabel={`${STATUS_TEXT[status]}. ${STATUS_DETAIL[status]}`}
     >
       <Canvas style={styles.canvas}>
         <BreathingBeat width={width} opacity={traceOpacity} color={theme.ink} />
       </Canvas>
 
-      <Text style={[type.body, { color: theme.textHigh }]}>{STATUS_TEXT[status]}</Text>
-      <Text style={[type.caption, { color: theme.textLow }]}>{STATUS_DETAIL[status]}</Text>
+      <Text style={[type.textStrong, { color: theme.textHigh }]}>{STATUS_TEXT[status]}</Text>
+      <Text style={[type.small, styles.detail, { color: theme.textLow }]}>
+        {STATUS_DETAIL[status]}
+      </Text>
     </View>
   );
 }
@@ -129,11 +132,13 @@ function BreathingBeat({ width, opacity, color }: BreathingBeatProps) {
 }
 
 const styles = StyleSheet.create({
+  // Sin tarjeta propia: va en el cuerpo del detalle, debajo del trazado, y una
+  // segunda tarjeta seguida partiria la lectura en dos bloques iguales.
   container: {
-    padding: gap.xl,
-    borderRadius: radius.tile,
+    paddingVertical: gap.lg,
     alignItems: 'center',
     gap: gap.xs,
   },
+  detail: { textAlign: 'center' },
   canvas: { width: '100%', height: INDICATOR_HEIGHT },
 });

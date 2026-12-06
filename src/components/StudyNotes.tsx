@@ -5,7 +5,7 @@ import { SettingsSection } from '@/components/SettingsSection';
 import { STUDY_TEXT } from '@/constants/studyText';
 import { useStudyNote, useStudyNotes } from '@/ecg/notes';
 import { useTheme } from '@/design/theme';
-import { gap, radius, size } from '@/design/tokens';
+import { gap, shape, size } from '@/design/tokens';
 import { type } from '@/design/type';
 
 interface StudyNotesProps {
@@ -50,10 +50,10 @@ export function StudyNotes({ studyId }: StudyNotesProps) {
             styles.input,
             // Con filo: sobre el lienzo plano la superficie es el mismo hueso, y sin
             // borde el campo no se veia; solo flotaba el texto de ejemplo.
-            { backgroundColor: theme.surface, borderColor: theme.edge, color: theme.textHigh },
+            { backgroundColor: theme.glassStrong, borderColor: theme.line, color: theme.textHigh },
           ]}
         />
-        <Text style={[type.caption, { color: theme.textLow }]}>{STUDY_TEXT.notesHint}</Text>
+        <Text style={[type.small, { color: theme.textLow }]}>{STUDY_TEXT.notesHint}</Text>
       </View>
     </SettingsSection>
   );
@@ -62,10 +62,11 @@ export function StudyNotes({ studyId }: StudyNotesProps) {
 const styles = StyleSheet.create({
   field: { gap: gap.xs },
   input: {
-    ...type.body,
+    ...type.text,
     minHeight: NOTES_HEIGHT,
     padding: gap.lg,
-    borderRadius: radius.tile,
+    borderRadius: shape.field,
+    borderCurve: 'continuous',
     borderWidth: size.hairline,
     textAlignVertical: 'top',
     minWidth: size.touchTarget,

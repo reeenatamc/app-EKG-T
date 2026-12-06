@@ -1,48 +1,30 @@
-import { StyleSheet, Text, View } from 'react-native';
-
+import { StatGrid } from '@/components/ui/StatGrid';
 import { MEASUREMENT_LABELS } from '@/constants/studyText';
 import type { EcgMeasurements } from '@/ecg/EcgAnalysisService';
-import { useTheme } from '@/design/theme';
-import { gap, radius } from '@/design/tokens';
-import { type } from '@/design/type';
 
 interface MeasurementListProps {
   readonly measurements: EcgMeasurements;
 }
 
 /**
- * Las medidas del trazado.
+ * Medidas del trazado en una cuadricula de tres columnas: la cifra grande con
+ * su unidad en gris, y el nombre debajo.
  *
- * SUPERFICIE OPACA: son cifras clinicas y §12.1 no admite vidrio debajo.
+ * Es dato clinico: la tarjeta es la fuerte, casi opaca, para que las cifras se
+ * lean nitidas sobre cualquier fondo.
  *
- * @param measurements Medidas del estudio.
- * @returns La lista de medidas.
+ * @param props Las medidas.
+ * @returns La cuadricula.
  */
 export function MeasurementList({ measurements }: MeasurementListProps) {
-  const theme = useTheme();
-
   return (
-    <View style={styles.grid}>
-      {Object.entries(MEASUREMENT_LABELS).map(([key, copy]) => (
-        <View key={key} style={[styles.cell, { backgroundColor: theme.surface }]}>
-          <Text style={[type.caption, { color: theme.textLow }]}>{copy.label}</Text>
-          <Text style={[type.vital, { color: theme.textHigh }]}>
-            {measurements[key as keyof EcgMeasurements]}
-          </Text>
-          <Text style={[type.caption, { color: theme.textLow }]}>{copy.unit}</Text>
-        </View>
-      ))}
-    </View>
+    <StatGrid
+      size="measure"
+      items={Object.entries(MEASUREMENT_LABELS).map(([key, copy]) => ({
+        value: String(measurements[key as keyof EcgMeasurements]),
+        unit: copy.unit,
+        label: copy.label,
+      }))}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: gap.sm },
-  cell: {
-    flexGrow: 1,
-    flexBasis: '30%',
-    padding: gap.md,
-    borderRadius: radius.tile,
-    gap: gap.xs,
-  },
-});

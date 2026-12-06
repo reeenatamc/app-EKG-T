@@ -14,6 +14,11 @@ export const STUDY_TEXT = {
   viewTrace: 'Trazado',
   viewPhoto: 'Foto original',
   viewSwitchLabel: 'Ver el trazado digitalizado o la foto original',
+  /** Bajo la hoja ilustrada mientras no hay trazado digitalizado. */
+  artCaption: 'Ilustración. El trazado digitalizado aparecerá aquí cuando esté listo.',
+  /** Nota gris al pie de las observaciones. */
+  observationsNote:
+    'Es una puntuación del modelo, no una probabilidad. Todas requieren confirmación clínica.',
   zoomHint: 'Toca una derivación para verla de cerca.',
   zoomTitle: 'Derivación',
   zoomSquare: 'Cuadro pequeño',
