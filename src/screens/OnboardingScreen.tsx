@@ -1,76 +1,99 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useOnboardingSteps } from '@/auth/useOnboardingSteps';
 import { Button } from '@/components/ui/Button';
-import { AuthLink } from '@/components/AuthLink';
-import { AuthScreenLayout } from '@/components/AuthScreenLayout';
-import {
-  FORM_ICON_PATHS,
-  FORM_ICON_VIEWBOX,
-  type FormIconName,
-} from '@/components/icons/formIcons';
-import { LineIcon } from '@/components/icons/LineIcon';
+import { Card } from '@/components/ui/Card';
+import { EcgArt } from '@/components/ui/EcgArt';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader, ScreenTitle } from '@/components/ui/ScreenHeader';
 import { ONBOARDING_TEXT } from '@/constants/authText';
 import { useTheme } from '@/design/theme';
-import { gap, size } from '@/design/tokens';
-import { type } from '@/design/type';
+import { control, gap, layout, radius, shape } from '@/design/tokens';
+import type { EcgArtVariant } from '@/ecg/artPath';
+
+/** Imagen de cada paso: el mismo papel, con un ritmo distinto para que cambie. */
+const STEP_ART: readonly EcgArtVariant[] = ['normal', 'afib', 'wide'];
 
 /**
- * El icono de cada paso.
+ * Introduccion en tres pasos.
  *
- * Uno por paso y nada mas. La version anterior acompanaba cada paso de cuatro
- * cosas que decian lo mismo: la micro-etiqueta «PASO 01 DE 03», una fila de
- * pildoras «01 Captura / 02 Senal / 03 Criterio», una segunda pildora con la
- * etiqueta «ENCUADRE OPTICO» y el titular. Cuatro elementos para una sola
- * informacion, y tres de ellos dentro de tarjetas con borde y sombra.
- */
-const STEP_ICONS: readonly FormIconName[] = ['camera', 'pulse', 'shield'];
-
-/** Lado del icono del paso. Grande: aqui es el sujeto, no una marca de campo. */
-const STEP_ICON_SIDE = 44;
-
-/**
- * Presentacion en tres pasos.
+ * Arriba, la barra de pasos y «Paso 1 de 3» como texto, que es lo que oye un
+ * lector de pantalla; en medio, la hoja ilustrada; abajo, seguir o saltar.
  *
- * El paso en el que se esta lo dice la micro-etiqueta y nada mas; el titular dice
- * que es ese paso y el cuerpo lo explica. El icono va suelto sobre el vidrio,
- * sin halo ni tarjeta propia: una tarjeta dentro de otra tarjeta es un marco
- * alrededor de un marco.
- *
- * @returns La pantalla de presentacion.
+ * @returns La pantalla.
  */
 export function OnboardingScreen() {
-  const theme = useTheme();
   const { step, stepIndex, stepCount, isLastStep, advance, skipToNotice } = useOnboardingSteps();
-  const iconName = STEP_ICONS[stepIndex] ?? STEP_ICONS[0];
 
   return (
-    <AuthScreenLayout
-      title={step?.title ?? ''}
-      eyebrow={`PASO 0${stepIndex + 1} DE 0${stepCount}`}
-      footer={
-        <Button
-          label={isLastStep ? ONBOARDING_TEXT.start : ONBOARDING_TEXT.next}
-          onPress={advance}
-          variant="primary"
+    <Screen
+      header={
+        <ScreenHeader
+          left={<StepDots index={stepIndex} count={stepCount} />}
+          label={ONBOARDING_TEXT.stepOf(stepIndex + 1, stepCount)}
         />
       }
+      foot={<OnboardingFoot isLastStep={isLastStep} onNext={advance} onSkip={skipToNotice} />}
     >
-      <View style={styles.icon}>
-        <LineIcon
-          path={FORM_ICON_PATHS[iconName ?? 'camera']}
-          color={theme.bloom}
-          viewBox={FORM_ICON_VIEWBOX}
-          side={STEP_ICON_SIDE}
+      <Card style={styles.art}>
+        <EcgArt
+          variant={STEP_ART[stepIndex] ?? 'normal'}
+          seed={stepIndex + 4}
+          height={layout.onboardingArt}
+          radius={shape.hero}
+          beats={3}
+          large
         />
+      </Card>
+      <View style={styles.text}>
+        <ScreenTitle title={step?.title ?? ''} subtitle={step?.body ?? ''} />
       </View>
-      <Text style={[type.body, styles.bodyText, { color: theme.textLow }]}>{step?.body ?? ''}</Text>
-      {isLastStep ? null : <AuthLink label={ONBOARDING_TEXT.skip} onPress={skipToNotice} />}
-    </AuthScreenLayout>
+    </Screen>
+  );
+}
+
+interface FootProps {
+  readonly isLastStep: boolean;
+  readonly onNext: () => void;
+  readonly onSkip: () => void;
+}
+
+function OnboardingFoot({ isLastStep, onNext, onSkip }: FootProps) {
+  return (
+    <>
+      <Button label={isLastStep ? ONBOARDING_TEXT.start : ONBOARDING_TEXT.next} onPress={onNext} />
+      {isLastStep ? null : <Button label={ONBOARDING_TEXT.skip} variant="quiet" onPress={onSkip} />}
+    </>
+  );
+}
+
+/** Barra de pasos: la del paso actual, mas larga y en tinta. Es decorativa. */
+function StepDots({ index, count }: { readonly index: number; readonly count: number }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={styles.dots}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {Array.from({ length: count }, (_, k) => (
+        <View
+          key={k}
+          style={[
+            styles.dot,
+            k === index ? styles.dotOn : null,
+            { backgroundColor: k === index ? theme.textHigh : theme.mute },
+          ]}
+        />
+      ))}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { alignItems: 'center', minHeight: size.touchTarget },
-  bodyText: { lineHeight: 22, textAlign: 'center', paddingHorizontal: gap.xs },
+  art: { padding: layout.onboardingPad, borderRadius: layout.onboardingRadius },
+  text: { marginTop: layout.sectionTop },
+  dots: { flexDirection: 'row', gap: gap.xs },
+  dot: { width: control.stepDot, height: control.stepDotHeight, borderRadius: radius.pill },
+  dotOn: { width: control.stepDotOn },
 });

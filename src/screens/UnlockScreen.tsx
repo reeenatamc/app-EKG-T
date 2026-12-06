@@ -1,23 +1,23 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useBiometricUnlock } from '@/auth/useBiometricUnlock';
 import { usePasswordFallback } from '@/auth/usePasswordFallback';
 import { Button } from '@/components/ui/Button';
-import { AuthScreenLayout } from '@/components/AuthScreenLayout';
+import { Card } from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenTitle } from '@/components/ui/ScreenHeader';
 import { UNLOCK_TEXT } from '@/constants/authText';
 import { useTheme } from '@/design/theme';
+import { control, gap, layout } from '@/design/tokens';
 import { type } from '@/design/type';
 
 /**
- * Pantalla de desbloqueo biometrico.
+ * Desbloqueo con huella o rostro, con la contrasena como salida.
  *
- * Siempre ofrece salida por contrasena. Un sensor sucio, un dedo mojado o una
- * mano con guante no pueden dejar a nadie fuera de su propia cuenta, y esta es
- * una aplicacion que se usa con prisa.
- *
- * @returns La pantalla de desbloqueo.
+ * @returns La pantalla.
  */
 export function UnlockScreen() {
   const router = useRouter();
@@ -27,25 +27,37 @@ export function UnlockScreen() {
   const fallBackToPassword = usePasswordFallback();
 
   return (
-    <AuthScreenLayout
-      title={UNLOCK_TEXT.title}
-      footer={
+    <Screen
+      foot={
         <>
-          <Button label={UNLOCK_TEXT.unlock} onPress={attempt} variant="primary" />
-          <Button
-            label={UNLOCK_TEXT.usePassword}
-            onPress={fallBackToPassword}
-            variant="secondary"
-          />
+          <Button label={UNLOCK_TEXT.unlock} onPress={attempt} />
+          <Button label={UNLOCK_TEXT.usePassword} onPress={fallBackToPassword} variant="quiet" />
         </>
       }
     >
-      <Text style={[type.body, { color: theme.textLow }]}>{UNLOCK_TEXT.body}</Text>
-      {hasFailed ? (
-        <Text style={[type.body, { color: theme.textHigh }]}>
-          {UNLOCK_TEXT.failed}. {UNLOCK_TEXT.failedAction}
-        </Text>
-      ) : null}
-    </AuthScreenLayout>
+      <View style={styles.center}>
+        <Card radius={layout.unlockRadius} style={styles.print}>
+          <Icon name="fingerprint" color={theme.accent} size={control.unlockIcon} />
+        </Card>
+        <ScreenTitle title={UNLOCK_TEXT.title} subtitle={UNLOCK_TEXT.body} centered />
+        {hasFailed ? (
+          <Text style={[type.textStrong, styles.failed, { color: theme.textHigh }]}>
+            {UNLOCK_TEXT.failed}. {UNLOCK_TEXT.failedAction}
+          </Text>
+        ) : null}
+      </View>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', paddingTop: layout.unlockTop },
+  print: {
+    width: layout.unlockBox,
+    height: layout.unlockBox,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: gap.xl,
+  },
+  failed: { marginTop: gap.lg, textAlign: 'center' },
+});

@@ -439,6 +439,13 @@ export const control = {
   focusRing: 1.5,
   /** Marca cuadrada de «la foto sirve». */
   badge: 24,
+  /** Cuadrado de la marca junto al nombre de la app. */
+  brandMark: 36,
+  /** Barra de pasos de la introduccion. */
+  stepDot: 18,
+  stepDotOn: 30,
+  stepDotHeight: 4,
+  unlockIcon: 56,
 } as const;
 
 /** Rellenos finos del rediseno que no caen en la escala de `gap`. */
@@ -472,6 +479,13 @@ export const layout = {
   thanksTop: 70,
   /** Foto enderezada en la revision antes de enviar. */
   reviewPhoto: 180,
+  /** Marco de la hoja ilustrada de la introduccion. */
+  onboardingPad: 10,
+  onboardingRadius: 30,
+  /** Recuadro de la huella del desbloqueo y su aire por encima. */
+  unlockBox: 120,
+  unlockRadius: 36,
+  unlockTop: 60,
 } as const;
 
 /**

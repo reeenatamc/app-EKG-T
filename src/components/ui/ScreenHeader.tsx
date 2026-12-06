@@ -53,6 +53,8 @@ interface ScreenTitleProps {
   readonly eyebrow?: string;
   /** Linea de apoyo bajo el titular. */
   readonly subtitle?: string;
+  /** Centrado, como en el desbloqueo. */
+  readonly centered?: boolean;
 }
 
 /**
@@ -61,19 +63,22 @@ interface ScreenTitleProps {
  * @param props Textos.
  * @returns El bloque de titular.
  */
-export function ScreenTitle({ title, eyebrow, subtitle }: ScreenTitleProps) {
+export function ScreenTitle({ title, eyebrow, subtitle, centered = false }: ScreenTitleProps) {
   const theme = useTheme();
+  const align = centered ? styles.centered : null;
 
   return (
     <View style={styles.title}>
       {eyebrow === undefined ? null : (
         <Text style={[type.label, styles.eyebrow, { color: theme.textLow }]}>{eyebrow}</Text>
       )}
-      <Text accessibilityRole="header" style={[type.title, { color: theme.textHigh }]}>
+      <Text accessibilityRole="header" style={[type.title, align, { color: theme.textHigh }]}>
         {title}
       </Text>
       {subtitle === undefined ? null : (
-        <Text style={[type.text, styles.subtitle, { color: theme.textLow }]}>{subtitle}</Text>
+        <Text style={[type.text, styles.subtitle, align, { color: theme.textLow }]}>
+          {subtitle}
+        </Text>
       )}
     </View>
   );
@@ -113,4 +118,5 @@ const styles = StyleSheet.create({
   title: { marginBottom: gap.xs },
   eyebrow: { marginBottom: gap.sm - inset.hair },
   subtitle: { marginTop: gap.sm },
+  centered: { textAlign: 'center' },
 });

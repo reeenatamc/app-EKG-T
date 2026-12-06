@@ -58,6 +58,7 @@ export const ONBOARDING_TEXT = {
   start: 'Empezar',
   /** Contador de paso que sustituye a los puntos sin texto accesible. */
   stepCounter: 'Paso',
+  stepOf: (n: number, total: number) => `Paso ${n} de ${total}`,
   steps: [
     {
       title: 'Fotografía el trazado',
@@ -82,6 +83,9 @@ export const LOGIN_TEXT = {
   forgot: '¿Olvidaste la contraseña?',
   toRegister: 'Crear una cuenta',
   biometric: 'Entrar con huella',
+  subtitle: 'Entra para ver tus estudios.',
+  trialJoin: 'Participar en una prueba',
+  trialJoinHint: 'Tengo un código',
 } as const;
 
 export const REGISTER_TEXT = {
