@@ -84,6 +84,14 @@ export const HISTORY_TEXT = {
   emptyTitle: 'Sin estudios guardados',
   emptyBody: 'Consulta los electrocardiogramas capturados, sus fechas y resultados.',
   emptyAction: 'Capturar ECG',
+  filterLabel: 'Filtrar el historial',
+  filterAll: 'Todos',
+  filterReady: 'Listos',
+  filterInProgress: 'En curso',
+  filterEmpty: 'No hay estudios en esta vista.',
+  groupToday: 'Hoy',
+  groupWeek: 'Esta semana',
+  groupEarlier: 'Anteriores',
 } as const;
 
 export const PROFILE_TEXT = {
