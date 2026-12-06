@@ -99,6 +99,9 @@ async function call(
     const known = KNOWN.find((k) => k === reason);
     return { ok: false, reason: known ?? 'unexpected' };
   } catch (error) {
+    // Degradacion, no fallo silencioso: el motivo vuelve a la pantalla, que lo
+    // pinta con TRIAL_FAILURE_TEXT. Aqui solo queda rastro para depurar.
+    console.warn('[trial] la peticion no llego al servidor', path, error);
     return {
       ok: false,
       reason: error instanceof NetworkUnreachableError ? 'network-unreachable' : 'unexpected',
