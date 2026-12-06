@@ -1,37 +1,30 @@
 import { AccessibilitySettingsSection } from '@/components/AccessibilitySettingsSection';
-import { Button } from '@/components/ui/Button';
 import { AppearanceSettingsSection } from '@/components/AppearanceSettingsSection';
-import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import { ClinicalSettingsSection } from '@/components/ClinicalSettingsSection';
+import { GroupedLinkRow, GroupedList } from '@/components/GroupedList';
 import { Notice } from '@/components/Notice';
 import { SettingsSection } from '@/components/SettingsSection';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader, ScreenTitle } from '@/components/ui/ScreenHeader';
 import { SETTINGS_TEXT } from '@/constants/shellText';
 import { useGoBack } from '@/shell/useGoBack';
 import { useSignOut } from '@/shell/useSignOut';
 
 /**
- * Pantalla de ajustes.
+ * Ajustes: apariencia, accesibilidad, clinico, idioma y cuenta.
  *
- * Todo lo que hay aqui persiste entre arranques y ramifica comportamiento real:
- * ningun interruptor es decorativo. La unica fila que no cambia nada es la de
- * idioma, y es informativa a proposito.
+ * Se abre desde Perfil, asi que lleva volver en la cabecera y la etiqueta a la
+ * derecha, como el resto de pantallas apiladas.
  *
- * VA SOBRE LIENZO PLANO aunque comparta composicion con las pantallas de acceso:
- * se llega desde Perfil, o sea que esta dentro del producto y no en la entrada
- * (D-20). Y por lo mismo lleva salida: esta apilada encima de Perfil, y sin
- * cabecera del router el gesto del sistema era la unica forma de volver.
- *
- * Cerrar sesion se decide en `useSignOut`, que comparte con Perfil: pregunta antes,
- * y avisa si hay estudios a medias.
- *
- * @returns La pantalla de ajustes.
+ * @returns La pantalla.
  */
 export function SettingsScreen() {
   const { hasPending, signOut } = useSignOut();
   const goBack = useGoBack('/profile');
 
   return (
-    <AuthScreenLayout title={SETTINGS_TEXT.title} onBack={goBack}>
+    <Screen header={<ScreenHeader onBack={goBack} label={SETTINGS_TEXT.title} />}>
+      <ScreenTitle title={SETTINGS_TEXT.title} />
       <AppearanceSettingsSection />
       <AccessibilitySettingsSection />
       <ClinicalSettingsSection />
@@ -43,8 +36,15 @@ export function SettingsScreen() {
             action={SETTINGS_TEXT.pendingOnSignOut.action}
           />
         ) : null}
-        <Button label={SETTINGS_TEXT.signOut} onPress={signOut} variant="secondary" />
+        <GroupedList>
+          <GroupedLinkRow
+            label={SETTINGS_TEXT.signOut}
+            onPress={signOut}
+            leadsSomewhere={false}
+            danger
+          />
+        </GroupedList>
       </SettingsSection>
-    </AuthScreenLayout>
+    </Screen>
   );
 }
