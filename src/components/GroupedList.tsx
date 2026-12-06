@@ -69,6 +69,7 @@ interface ToggleRowProps {
   readonly label: string;
   readonly value: boolean;
   readonly onValueChange: (value: boolean) => void;
+  readonly hint?: string;
 }
 
 /**
@@ -77,12 +78,17 @@ interface ToggleRowProps {
  * El pulgar se declara por lo mismo que en `SettingsToggleRow`: sin el, Android lo
  * pinta con su verde de sistema, que es el vocabulario reservado a la alarma.
  */
-export function GroupedToggleRow({ label, value, onValueChange }: ToggleRowProps) {
+export function GroupedToggleRow({ label, hint, value, onValueChange }: ToggleRowProps) {
   const theme = useTheme();
 
   return (
     <View style={styles.row}>
-      <Text style={[type.textStrong, styles.label, { color: theme.textHigh }]}>{label}</Text>
+      <View style={styles.label}>
+        <Text style={[type.textStrong, { color: theme.textHigh }]}>{label}</Text>
+        {hint === undefined ? null : (
+          <Text style={[type.small, { color: theme.textLow }]}>{hint}</Text>
+        )}
+      </View>
       <Toggle accessibilityLabel={label} value={value} onValueChange={onValueChange} />
     </View>
   );
@@ -117,6 +123,10 @@ interface LinkRowProps {
   readonly hint?: string;
   /** La flecha dice «lleva a otra pantalla». Una accion que no navega no la lleva. */
   readonly leadsSomewhere?: boolean;
+  /** Valor actual en gris antes de la flecha, como el tema elegido. */
+  readonly value?: string;
+  /** Accion que no se deshace, como cerrar sesion: el texto va en carmin. */
+  readonly danger?: boolean;
 }
 
 /**
@@ -126,32 +136,44 @@ interface LinkRowProps {
  * mueve un objeto suelto; aqui la fila es parte de un bloque, y encoger una sola
  * la despegaria de sus vecinas.
  */
-export function GroupedLinkRow({ label, onPress, hint, leadsSomewhere = true }: LinkRowProps) {
+export function GroupedLinkRow(props: LinkRowProps) {
+  const { label, onPress, hint, leadsSomewhere = true, value } = props;
   const theme = useTheme();
 
   return (
     <Pressable
       accessibilityRole={leadsSomewhere ? 'link' : 'button'}
-      accessibilityLabel={label}
+      accessibilityLabel={value === undefined ? label : `${label}: ${value}`}
       accessibilityHint={hint}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed ? { backgroundColor: theme.line } : null]}
     >
       <View style={styles.label}>
-        <Text style={[type.textStrong, { color: theme.textHigh }]}>{label}</Text>
+        <Text style={[type.textStrong, { color: props.danger ? theme.accent : theme.textHigh }]}>
+          {label}
+        </Text>
         {hint === undefined ? null : (
           <Text style={[type.small, { color: theme.textLow }]}>{hint}</Text>
         )}
       </View>
-      {leadsSomewhere ? (
-        <LineIcon
-          path={FORM_ICON_PATHS.chevron}
-          color={theme.mute}
-          viewBox={FORM_ICON_VIEWBOX}
-          side={size.fieldIcon}
-        />
-      ) : null}
+      {value === undefined ? null : (
+        <Text style={[type.text, { color: theme.textLow }]}>{value}</Text>
+      )}
+      {leadsSomewhere ? <Chevron /> : null}
     </Pressable>
+  );
+}
+
+/** Flecha de «lleva a otra pantalla». */
+function Chevron() {
+  const theme = useTheme();
+  return (
+    <LineIcon
+      path={FORM_ICON_PATHS.chevron}
+      color={theme.mute}
+      viewBox={FORM_ICON_VIEWBOX}
+      side={size.fieldIcon}
+    />
   );
 }
 
