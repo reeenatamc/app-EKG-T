@@ -16,7 +16,7 @@ interface MeasuringGridProps {
 /**
  * Retícula de medicion calibrada, segun SKILL.md §9.
  *
- * NO ES LA RETICULA AMBIENTAL de `design/AmbientGrid.tsx`, y la separacion es
+ * NO ES UNA RETICULA DE ADORNO como la que tuvo el fondo antiguo, y la separacion es
  * deliberada. Aquella es textura: sus pasos no corresponden a milimetros, su
  * desfase es irregular a proposito y su unico fin es que el fondo no sea plano.
  * Esta se puede medir: un cuadro pequeno vale 0,04 s y 0,1 mV a la calibracion

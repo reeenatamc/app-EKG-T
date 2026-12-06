@@ -56,35 +56,6 @@ export const brand = {
 } as const;
 
 /**
- * Tarjeta principal del inicio: volumen de carmin con la luz arriba a la izquierda.
- *
- * `focus` es donde da la luz y `edge` la esquina contraria, en un degradado radial;
- * `sheen` es el brillo superior, la superficie del tema con alfa. `rim` y `shade`
- * son el bisel, iluminado arriba y a la izquierda y en sombra abajo y a la derecha,
- * como las tarjetas escarchadas.
- *
- * EN OSCURO NO ES CARMIN SATURADO. Sobre gris casi negro un bloque de #9E1B32 chocaba
- * con el tema; ahi el volumen va en vino hacia el gris y el carmin queda en el
- * boton. Contraste del texto medido en `contrast.test.ts` sobre los extremos, con el
- * brillo encima (D-28).
- */
-export const hero = {
-  light: {
-    focus: '#B32340',
-    edge: '#7A1226',
-    rim: 'rgba(254, 254, 253, 0.34)',
-    shade: 'rgba(23, 16, 25, 0.28)',
-  },
-  dark: {
-    focus: '#5E1A2C',
-    edge: '#1C1C1E',
-    rim: 'rgba(242, 242, 243, 0.22)',
-    shade: 'rgba(9, 9, 10, 0.5)',
-  },
-  sheen: 'rgba(254, 254, 253, 0.1)',
-} as const;
-
-/**
  * Tema claro. Es la identidad por defecto de la aplicacion.
  *
  * El lienzo es MAS OSCURO que la superficie, al contrario que antes. Es la
@@ -161,41 +132,6 @@ export const trace = {
   spo2: '#34D5F5',
   resp: '#F5D93D',
   abp: '#FF5C7A',
-} as const;
-
-/**
- * Tono de cada estado de un estudio en el historial y el inicio.
- *
- * FUERA DE `semantic` A PROPOSITO. Lo natural seria verde para listo, ambar para
- * en curso y rojo para fallido, y son exactamente los colores de la jerarquia de
- * alarma de la IEC 60601-1-8. Ensenar aqui que verde es "bien" es un aprendizaje
- * que el usuario se lleva a la pantalla donde verde significa "paciente estable".
- * Estos tonos salen de la propia paleta: tinta, carmin y grises.
- *
- * NUNCA VAN SOLOS (§12.3). Analizando y fallido tienen casi la misma luminosidad
- * —1,09:1 entre ellos en los dos temas— y solo los separa el tono, que alguien
- * con daltonismo no distingue. Por eso cada estado lleva siempre su texto, y los
- * fallidos ademas su causa.
- *
- * El carmin de `failed` es TINTE de un punto y una etiqueta, no relleno: la misma
- * excepcion que usa la pestana activa (§12.9). Contraste medido contra `surface`
- * de cada tema, todos por encima de 6:1; lo fija `studyTone.test.ts`.
- */
-export const studyTone = {
-  light: {
-    waiting: '#6B5560',
-    sending: '#6B5560',
-    analyzing: '#6E3A63',
-    ready: '#1F1622',
-    failed: '#9E1B32',
-  },
-  dark: {
-    waiting: '#A1A1A6',
-    sending: '#A1A1A6',
-    analyzing: '#C7C7CC',
-    ready: '#F2F2F3',
-    failed: '#F4A0AE',
-  },
 } as const;
 
 /**
@@ -520,13 +456,6 @@ export const scrim = {
 
 /** Opacidades reutilizadas. Evita decimales sueltos por los estilos. */
 export const opacity = {
-  ambientGrid: 0.06,
-  /**
-   * Latido difuso del fondo. Un solo valor para los dos temas: la separacion
-   * por tema se probo y se retiro por falta de evidencia (D-10). Lo que cambia
-   * con el tema es el **color**, no la opacidad.
-   */
-  bloom: 0.3,
   disabled: 0.35,
   /**
    * Derivación fuera de foco en el visor.
@@ -656,52 +585,8 @@ export const glass = {
   shadow: '#5A1C2E',
 } as const;
 
-/**
- * Reticula ambiental de la capa 3.
- *
- * UN SOLO PASO, sin linea gruesa. La version anterior tenia paso fino 8 y paso
- * grueso 40: una relacion de 1 a 5 que es exactamente la del papel de
- * electrocardiograma real, asi que invitaba a contar cuadros grandes sobre una
- * textura que no esta calibrada. Con la retícula de medicion de la Etapa 4 ya en
- * escena, §12.5 —«una retícula de medicion esta calibrada o no existe»— lo
- * convierte en un riesgo de lectura, no en un adorno neutro.
- *
- * Con un solo nivel no hay cuadro grande que contar, y la retícula de dos
- * niveles queda como vocabulario exclusivo del componente que si mide. El paso
- * es 11 a proposito: no guarda relacion entera con ningun milimetro.
- */
-export const ambientGrid = { step: 11, offset: 3 } as const;
-
 /** Desenfoques de §3 y §8. Por encima de 80 el vidrio parece plastico. */
 export const blur = {
   card: 28,
   chrome: 60,
-  bloom: 48,
-} as const;
-
-/**
- * Superficie escarchada de las tarjetas informativas de las pestanas.
- *
- * NO ES VIDRIO CON DESENFOQUE. Un BlurView dentro del contenido que se desplaza
- * queda dentro de su propio objetivo y cae a un tinte plano (ver
- * `AuthScreenLayout`). Esto es translucidez sin desenfoque: deja pasar el color de
- * la atmosfera suave sin pagar una pasada de GPU por tarjeta. El relleno es la
- * superficie del tema con alfa; el contraste se mide sobre el blob mas contrario
- * de la atmosfera en `contrast.test.ts`.
- */
-export const frost = {
-  // `rim` es el filo iluminado (arriba e izquierda) y `edge` el que queda en sombra
-  // (abajo y derecha). La luz llega de arriba, como en el resto de la app, y ese
-  // contraste entre filos es lo que da volumen a la tarjeta sin pintar vidrio.
-  light: {
-    fill: 'rgba(254, 254, 253, 0.72)',
-    rim: 'rgba(254, 254, 253, 0.95)',
-    edge: 'rgba(205, 182, 178, 0.55)',
-  },
-  // En oscuro la sombra usa el mismo filo que la barra de vidrio.
-  dark: {
-    fill: 'rgba(28, 28, 30, 0.72)',
-    rim: 'rgba(255, 255, 255, 0.07)',
-    edge: glass.borderDark,
-  },
 } as const;

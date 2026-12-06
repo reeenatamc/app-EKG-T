@@ -6,7 +6,7 @@ import {
   round,
   type Rgb,
 } from '@/design/contrast';
-import { brand, glass, hero, paperDark, paperLight, semantic, ui } from '@/design/tokens';
+import { brand, glass, paperDark, paperLight, semantic, ui } from '@/design/tokens';
 
 /**
  * Los pares de contraste de la paleta, medidos y fijados.
@@ -163,29 +163,6 @@ describe('texto sobre el vidrio del rediseno, en el peor punto del fondo', () =>
   ] as const)('%s mide %f:1', (_label, ink, card, expected) => {
     expect(round(contrastRatio(ink, card))).toBe(expected);
     expect(contrastRatio(ink, card)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
-  });
-});
-
-describe('texto de la tarjeta principal sobre su degradado', () => {
-  // El peor caso es el foco con el brillo encima: ahi la superficie esta mas clara.
-  // En la esquina contraria no llega el brillo. Ver D-28.
-  const toHex = ({ r, g, b }: Rgb): string =>
-    `#${[r, g, b].map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
-  const lit = (focus: string): Rgb => composite(paperLight.surface, tintAlpha(hero.sheen), focus);
-
-  it('el brillo es la superficie clara con alfa, no otro color', () => {
-    const { r, g, b } = parseHex(paperLight.surface);
-    expect(hero.sheen.startsWith(`rgba(${r}, ${g}, ${b},`)).toBe(true);
-  });
-
-  it.each([
-    ['claro: foco con brillo', toHex(lit(hero.light.focus)), 5.2],
-    ['claro: esquina en sombra', hero.light.edge, 10.23],
-    ['oscuro: foco con brillo', toHex(lit(hero.dark.focus)), 9.12],
-    ['oscuro: esquina en sombra', hero.dark.edge, 16.1],
-  ] as const)('hueso sobre %s mide %f:1', (_label, surface, expected) => {
-    expect(round(contrastRatio(brand.onCarmine, surface))).toBe(expected);
-    expect(contrastRatio(brand.onCarmine, surface)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
   });
 });
 

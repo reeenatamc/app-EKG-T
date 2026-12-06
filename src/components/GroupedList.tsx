@@ -94,29 +94,6 @@ export function GroupedToggleRow({ label, hint, value, onValueChange }: ToggleRo
   );
 }
 
-/** Una fila con un control debajo del nombre, para los que no caben al lado. */
-export function GroupedControlRow({
-  label,
-  hint,
-  children,
-}: {
-  readonly label: string;
-  readonly hint?: string;
-  readonly children: ReactNode;
-}) {
-  const theme = useTheme();
-
-  return (
-    <View style={styles.stacked}>
-      <Text style={[type.textStrong, { color: theme.textHigh }]}>{label}</Text>
-      {hint === undefined ? null : (
-        <Text style={[type.small, { color: theme.textLow }]}>{hint}</Text>
-      )}
-      {children}
-    </View>
-  );
-}
-
 interface LinkRowProps {
   readonly label: string;
   readonly onPress: () => void;
@@ -187,6 +164,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: gap.lg,
     paddingVertical: inset.tile,
   },
-  stacked: { gap: gap.sm, paddingHorizontal: gap.lg, paddingVertical: gap.md },
   label: { flex: 1 },
 });

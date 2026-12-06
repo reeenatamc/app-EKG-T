@@ -1405,3 +1405,21 @@ queda en la etiqueta del botón. Tokens en `hero`.
 La tarjeta sale de la lista de relleno con `brand.carmine` de `palette.test.ts`, porque
 ya no lo usa. Contraste del hueso fijado en pruebas: 5.20 sobre el foco con brillo y
 10.23 en la esquina en claro; 9.12 y 16.81 en oscuro.
+
+## Rediseño de vidrio: piezas retiradas
+
+Con el fondo de brillo carmín y las piezas de `src/components/ui/`, estas piezas
+del diseño anterior se quedaron sin uso y se borraron:
+
+- `Aurora.tsx`, `BackgroundLayers.tsx`, `SignalBloom.tsx` y `AmbientGrid.tsx`:
+  las manchas, el latido difuso y la retícula ambiental del fondo. El fondo es
+  ahora `GlowBackground.tsx`.
+- `Frost.tsx` y el token `frost`: las tarjetas escarchadas. Las sustituye `Card`.
+- El token `hero`: el degradado de vino de la tarjeta principal del inicio, que
+  ahora es una tarjeta de vidrio con la hoja ilustrada.
+- El token `studyTone` y su test: el estado de un estudio se dice en texto con
+  `RowStatus`, en tinta o en gris, sin color por estado.
+- `SettingsRow.tsx`, `GroupedControlRow` y `navIcons.ts`.
+
+Las secciones de arriba que las citan describen decisiones de entonces y se
+dejan como registro.

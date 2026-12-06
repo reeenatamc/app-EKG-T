@@ -107,7 +107,7 @@ interface BreathingBeatProps {
 /**
  * El latido de §8, escalado al ancho disponible.
  *
- * Mismo encaje que SignalBloomLayer: escala por ancho y centra en vertical.
+ * Escala el latido por ancho y lo centra en vertical.
  */
 function BreathingBeat({ width, opacity, color }: BreathingBeatProps) {
   if (BEAT_PATH === null || width === null) {
