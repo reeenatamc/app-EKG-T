@@ -11,7 +11,6 @@ interface AuthScreenLayoutProps {
   readonly title: string;
   readonly children: ReactNode;
   readonly eyebrow?: string;
-  readonly atmosphere?: boolean;
   readonly footer?: ReactNode;
   readonly onBack?: () => void;
   /** Marca centrada sobre el titular. Solo la pantalla de acceso la pasa. */
@@ -22,7 +21,6 @@ export function AuthScreenLayout({
   title,
   children,
   eyebrow,
-  atmosphere = true,
   footer,
   onBack,
   mark,
@@ -30,7 +28,7 @@ export function AuthScreenLayout({
   const insets = useSafeAreaInsets();
 
   return (
-    <Background atmosphere={atmosphere}>
+    <Background>
       <KeyboardLift>
         <ScrollView
           style={styles.scroll}

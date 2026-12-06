@@ -57,7 +57,7 @@ export function TrialSurveyScreen() {
   };
 
   return (
-    <Background atmosphere={false}>
+    <Background>
       <ScrollView
         contentContainerStyle={[styles.content, safe]}
         keyboardShouldPersistTaps="handled"

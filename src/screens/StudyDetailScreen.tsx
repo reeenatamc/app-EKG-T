@@ -45,14 +45,14 @@ export function StudyDetailScreen({ studyId }: StudyDetailScreenProps) {
   // dato. Se sale en blanco en lugar de reventar.
   if (study === undefined) {
     return (
-      <Background atmosphere={false}>
+      <Background>
         <View />
       </Background>
     );
   }
 
   return (
-    <Background atmosphere={false}>
+    <Background>
       <KeyboardLift>
         <ScrollView
           contentContainerStyle={[styles.content, safe]}

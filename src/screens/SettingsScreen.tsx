@@ -31,7 +31,7 @@ export function SettingsScreen() {
   const goBack = useGoBack('/profile');
 
   return (
-    <AuthScreenLayout title={SETTINGS_TEXT.title} atmosphere={false} onBack={goBack}>
+    <AuthScreenLayout title={SETTINGS_TEXT.title} onBack={goBack}>
       <AppearanceSettingsSection />
       <AccessibilitySettingsSection />
       <ClinicalSettingsSection />

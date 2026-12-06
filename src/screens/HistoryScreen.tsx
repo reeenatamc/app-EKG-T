@@ -55,7 +55,7 @@ export function HistoryScreen() {
   };
 
   return (
-    <Background atmosphere="soft" chrome={<AppTabBar />}>
+    <Background chrome={<AppTabBar />}>
       <HistoryBody view={historyView(hasHydrated, studies.length)} padding={padding} />
     </Background>
   );

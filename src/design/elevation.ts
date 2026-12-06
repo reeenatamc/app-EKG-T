@@ -73,7 +73,7 @@ const GLASS_ELEVATION = 2;
 
 /**
  * Sombra del vidrio del rediseno: muy baja y muy ancha, como en la maqueta
- * (0 1 2 y 0 8 24 con alfa de 4 y 6 %). En oscuro no hay sombra: sobre ciruela
+ * (0 1 2 y 0 10 28 con alfa de 6 y 9 %; iOS solo admite una, la ancha). En oscuro no hay sombra: sobre ciruela
  * casi negra no se ve y solo ensucia el filo.
  *
  * @param mode Tema en curso.
@@ -87,9 +87,9 @@ export function glassShadow(mode: 'light' | 'dark'): ViewStyle {
   return Platform.select<ViewStyle>({
     ios: {
       shadowColor: ui.light.shadow,
-      shadowOpacity: 0.06,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.09,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 10 },
     },
     android: { elevation: GLASS_ELEVATION },
     default: {},

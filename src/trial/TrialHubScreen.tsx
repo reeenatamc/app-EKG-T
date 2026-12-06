@@ -42,7 +42,7 @@ export function TrialHubScreen() {
 
   if (!state) {
     return (
-      <Background atmosphere={false}>
+      <Background>
         <View style={[styles.content, safe]}>
           <Text style={[type.headline, { color: theme.textHigh }]}>Cargando tus hojas…</Text>
           <ActionButton
@@ -61,7 +61,7 @@ export function TrialHubScreen() {
   const allRated = state.total > 0 && state.completed >= state.total;
 
   return (
-    <Background atmosphere={false}>
+    <Background>
       <ScrollView contentContainerStyle={[styles.content, safe]}>
         <View style={styles.header}>
           <Text style={[type.eyebrow, { color: theme.textLow }]}>{state.campaign.name}</Text>

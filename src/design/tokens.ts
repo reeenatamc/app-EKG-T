@@ -163,40 +163,6 @@ export const trace = {
 } as const;
 
 /**
- * Atmosfera de la capa 1. **Solo fondo.**
- *
- * Tres blobs, no cuatro, y ninguno vale como acento de interfaz: el error de la
- * paleta anterior fue que `aurora.rose` era a la vez la niebla del fondo y el
- * color de todos los controles, asi que la aplicacion entera hablaba con la voz
- * de un blob decorativo. Ahora la marca es `brand.carmine` y esta familia no
- * sale nunca del lienzo. Lo comprueba `palette.test.ts`.
- */
-/**
- * Opacidad de la malla por tema. BAJADAS DE 0.5 Y 0.42.
- *
- * A los valores anteriores el aurora seguia siendo lo primero que se veia al
- * abrir la aplicacion: sobre el hueso, el lobulo ciruela caia justo detras del
- * titular de las pantallas de acceso y lo dejaba lavado, con las esquinas de la
- * pantalla en dos tonos distintos. La pantalla se leia sucia, no atmosferica.
- *
- * Es la misma conclusion de D.1 —«el aurora era el elemento mas fuerte de las
- * doce pantallas»— llevada hasta el final. Alli se resolvio quitando el aurora
- * de las pantallas de producto y bajandolo a 0.42 en las de entrada; esto
- * segundo se anoto entonces como que «ayudo sin arreglarlo». Esto lo arregla.
- * D-25 lo devuelve a las pestanas en modo suave, con estos mismos valores.
- *
- * El oscuro baja menos: sobre ciruela profundo el mismo valor se ve la mitad, y
- * ahi el aurora es lo unico que separa el fondo de un negro plano.
- */
-export const auroraOpacity = { light: 0.2, dark: 0.38 } as const;
-
-export const aurora = {
-  carmine: '#BE4A5E',
-  plum: '#6E3A63',
-  haze: '#E8C9C6',
-} as const;
-
-/**
  * Tono de cada estado de un estudio en el historial y el inicio.
  *
  * FUERA DE `semantic` A PROPOSITO. Lo natural seria verde para listo, ambar para
@@ -268,9 +234,10 @@ export const gap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 /**
  * Paleta de interfaz del rediseno, por tema.
  *
- * Sale de la maqueta aprobada (fondo «brillo arriba»): un gris casi blanco con
- * un unico resplandor carmin arriba al centro, y encima vidrio mas blanco que
- * el de la version con manchas. En oscuro, ciruela casi negra con el mismo
+ * Sale de la maqueta aprobada (fondo «brillo arriba», con la correccion de
+ * claro): un gris rosado suave con un unico resplandor carmin arriba al centro,
+ * y encima vidrio blanco con filo blanco y sombra suave, que se separa del
+ * fondo por luminancia y no por un contorno oscuro. En oscuro, ciruela casi negra con el mismo
  * resplandor algo mas fuerte y vidrio apenas insinuado.
  *
  * - `ground*` y `glow*` solo los consume el fondo.
@@ -282,23 +249,23 @@ export const gap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
  * - `accent` es el carmin de los DETALLES: barras de progreso y de resultado,
  *   estrellas, radio elegido, interruptores, esquinas. Nunca rellena un boton.
  *
- * `textLow` en claro mide 3.57:1 sobre el fondo, por debajo del 4.5:1 de §7. Es
+ * `textLow` en claro mide 4.07:1 sobre el fondo, por debajo del 4.5:1 de §7. Es
  * el gris que pidio la autora para el texto secundario; el texto que hay que
  * leer para decidir algo va siempre en `textHigh`.
  */
 export const ui = {
   light: {
-    groundTop: '#FBFAFA',
-    groundBottom: '#F2EFF0',
-    glow: 'rgba(201, 86, 107, 0.2)',
+    groundTop: '#F3EEF0',
+    groundBottom: '#E9E4E6',
+    glow: 'rgba(201, 86, 107, 0.26)',
     glowClear: 'rgba(201, 86, 107, 0)',
     textHigh: '#141214',
-    textLow: '#857B80',
+    textLow: '#766B70',
     mute: '#BDB3B8',
-    line: 'rgba(20, 18, 20, 0.08)',
-    hairline: 'rgba(20, 18, 20, 0.06)',
-    glass: 'rgba(255, 255, 255, 0.72)',
-    glassStrong: 'rgba(255, 255, 255, 0.9)',
+    line: 'rgba(20, 18, 20, 0.07)',
+    hairline: 'rgba(255, 255, 255, 0.9)',
+    glass: 'rgba(255, 255, 255, 0.78)',
+    glassStrong: 'rgba(255, 255, 255, 0.95)',
     solid: '#FFFFFF',
     solidStrong: '#FFFFFF',
     primary: '#141214',
@@ -307,7 +274,7 @@ export const ui = {
     accentSoft: '#C9566B',
     ok: '#2F8A5B',
     knob: '#FFFFFF',
-    shadow: '#28141E',
+    shadow: '#3C1928',
   },
   dark: {
     groundTop: '#17121A',
@@ -331,6 +298,20 @@ export const ui = {
     knob: '#FFFFFF',
     shadow: '#000000',
   },
+} as const;
+
+/**
+ * Geometria del brillo del fondo, medida en la maqueta de 360 puntos de ancho.
+ *
+ * En claro, elipse de 460 × 300 centrada 50 puntos por encima del borde
+ * superior; en oscuro, 420 × 260 a 40 puntos. Se desvanece del todo al 75 % de
+ * su radio y se escala con el ancho de pantalla.
+ */
+export const glowShape = {
+  refWidth: 360,
+  fade: 0.75,
+  light: { rx: 460, ry: 300, top: -50 },
+  dark: { rx: 420, ry: 260, top: -40 },
 } as const;
 
 /**
@@ -647,7 +628,6 @@ export const ambientGrid = { step: 11, offset: 3 } as const;
 export const blur = {
   card: 28,
   chrome: 60,
-  aurora: 14,
   bloom: 48,
 } as const;
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { auroraOpacity, ecgArt, paperDark, paperLight, ui } from '@/design/tokens';
+import { ecgArt, paperDark, paperLight, ui } from '@/design/tokens';
 import { useSettings, type ThemeMode } from '@/state/settings';
 
 export interface Theme {
@@ -40,15 +40,6 @@ export interface Theme {
    * elemento firma del sistema estaba pintado del color de su propio fondo.
    */
   readonly bloom: string;
-  /**
-   * Opacidad de los blobs del aurora.
-   *
-   * Baja en los dos temas. En la lamina de contacto de D.1 el aurora era el
-   * elemento mas fuerte de las doce pantallas y le ganaba al contenido: la
-   * aplicacion se leia como un fondo de pantalla con una interfaz encima. La
-   * atmosfera va detras del contenido o no es atmosfera.
-   */
-  readonly auroraOpacity: number;
 
   // --- Rediseno «vidrio v6». Valores de `ui` y `ecgArt` en tokens.ts. ---
 
@@ -113,7 +104,6 @@ function buildTheme(mode: ThemeMode): Theme {
     gridFine: palette.gridFine,
     gridBold: palette.gridBold,
     bloom: palette.bloom,
-    auroraOpacity: auroraOpacity[mode === 'dark' ? 'dark' : 'light'],
   };
 }
 

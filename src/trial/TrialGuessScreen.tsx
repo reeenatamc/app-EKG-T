@@ -49,7 +49,7 @@ export function TrialGuessScreen() {
   };
 
   return (
-    <Background atmosphere={false}>
+    <Background>
       <ScrollView contentContainerStyle={[styles.content, safe]}>
         <View style={styles.header}>
           <Text style={[type.eyebrow, { color: theme.textLow }]}>Hoja {sheet}</Text>

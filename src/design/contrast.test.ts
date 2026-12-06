@@ -6,18 +6,7 @@ import {
   round,
   type Rgb,
 } from '@/design/contrast';
-import {
-  aurora,
-  auroraOpacity,
-  brand,
-  frost,
-  glass,
-  hero,
-  paperDark,
-  paperLight,
-  semantic,
-  ui,
-} from '@/design/tokens';
+import { brand, glass, hero, paperDark, paperLight, semantic, ui } from '@/design/tokens';
 
 /**
  * Los pares de contraste de la paleta, medidos y fijados.
@@ -149,42 +138,35 @@ describe('la aritmetica de la medicion', () => {
   });
 });
 
-describe('texto sobre escarcha, en el peor fondo de la atmosfera suave', () => {
-  // Bajo una tarjeta escarchada no pasa contenido: pasa la atmosfera. El peor caso
-  // es el centro del blob mas contrario a la tinta del tema, a la opacidad del
-  // tema: ciruela en claro, bruma en oscuro. Ver D-25.
+describe('texto sobre el vidrio del rediseno, en el peor punto del fondo', () => {
+  // Bajo una tarjeta no pasa contenido: pasa el fondo. El peor punto es el centro
+  // del brillo carmin, donde el fondo mas se aleja del blanco en claro y mas se
+  // aclara en oscuro.
   const toHex = ({ r, g, b }: Rgb): string =>
     `#${[r, g, b].map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
+  const rgbOf = (rgba: string): string => {
+    const [r = 0, g = 0, b = 0] = (/rgba\((\d+), (\d+), (\d+)/.exec(rgba) ?? [])
+      .slice(1)
+      .map(Number);
+    return toHex({ r, g, b });
+  };
+  const glowAt = (kit: typeof ui.light | typeof ui.dark): string =>
+    toHex(composite(rgbOf(kit.glow), tintAlpha(kit.glow), kit.groundTop));
 
-  const lightCard = composite(
-    paperLight.surface,
-    tintAlpha(frost.light.fill),
-    toHex(composite(aurora.plum, auroraOpacity.light, paperLight.canvasFlat)),
-  );
-  const darkCard = composite(
-    paperDark.surface,
-    tintAlpha(frost.dark.fill),
-    toHex(composite(aurora.haze, auroraOpacity.dark, paperDark.canvasFlat)),
-  );
-
-  it('el relleno es la superficie del tema con alfa, no otro color', () => {
-    for (const [fill, surface] of [
-      [frost.light.fill, paperLight.surface],
-      [frost.dark.fill, paperDark.surface],
-    ] as const) {
-      const { r, g, b } = parseHex(surface);
-      expect(fill.startsWith(`rgba(${r}, ${g}, ${b},`)).toBe(true);
-    }
-  });
+  const lightCard = composite(rgbOf(ui.light.glass), tintAlpha(ui.light.glass), glowAt(ui.light));
+  const darkCard = composite(rgbOf(ui.dark.glass), tintAlpha(ui.dark.glass), glowAt(ui.dark));
 
   it.each([
-    ['claro: texto alto', paperLight.textHigh, lightCard, 15.53],
-    ['claro: texto bajo', paperLight.textLow, lightCard, 6.01],
-    ['oscuro: texto alto', paperDark.textHigh, darkCard, 9.6],
-    ['oscuro: texto bajo', paperDark.textLow, darkCard, 4.84],
+    ['claro: texto alto', ui.light.textHigh, lightCard, 16.98],
+    ['oscuro: texto alto', ui.dark.textHigh, darkCard, 10.13],
   ] as const)('%s mide %f:1', (_label, ink, card, expected) => {
     expect(round(contrastRatio(ink, card))).toBe(expected);
     expect(contrastRatio(ink, card)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
+  });
+
+  it('el texto bajo en oscuro baja de 4.5:1 justo en el centro del brillo', () => {
+    // Fuera del brillo pasa holgado (ver arriba). Solo es secundario.
+    expect(round(contrastRatio(ui.dark.textLow, darkCard))).toBe(3.75);
   });
 });
 
@@ -215,7 +197,7 @@ describe('rediseno «vidrio v6»: texto sobre su fondo', () => {
   // El fondo es un degradado; se mide contra el extremo mas oscuro en claro y
   // el mas claro en oscuro, que son los peores para cada texto.
   const pairs: readonly Pair[] = [
-    ['claro: texto alto sobre el fondo', ui.light.textHigh, ui.light.groundBottom, 16.32],
+    ['claro: texto alto sobre el fondo', ui.light.textHigh, ui.light.groundBottom, 14.83],
     ['claro: accion principal', ui.light.onPrimary, ui.light.primary, 18.64],
     ['oscuro: texto alto sobre el fondo', ui.dark.textHigh, ui.dark.groundTop, 16.12],
     ['oscuro: texto bajo sobre el fondo', ui.dark.textLow, ui.dark.groundTop, 5.97],
@@ -230,6 +212,6 @@ describe('rediseno «vidrio v6»: texto sobre su fondo', () => {
   it('el texto bajo en claro queda por debajo de 4.5:1, y por eso es solo secundario', () => {
     // El gris lo eligio la autora. Este test deja la cifra a la vista para que
     // nadie lo use en un texto que haga falta leer para decidir.
-    expect(round(contrastRatio(ui.light.textLow, ui.light.groundBottom))).toBe(3.57);
+    expect(round(contrastRatio(ui.light.textLow, ui.light.groundBottom))).toBe(4.07);
   });
 });

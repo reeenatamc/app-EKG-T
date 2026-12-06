@@ -93,7 +93,7 @@ interface PhotoStageProps {
  */
 function PhotoStage({ stage, mount, flow }: PhotoStageProps) {
   return (
-    <Background atmosphere={false}>
+    <Background>
       {stage.kind === 'review' ? (
         <ReviewScreen
           // Una foto girada es otra foto: otras medidas y otro marco. Con la clave

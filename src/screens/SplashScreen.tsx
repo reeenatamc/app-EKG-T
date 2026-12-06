@@ -61,7 +61,7 @@ export function SplashScreen() {
   const beatWidth = Math.round(width * BEAT_WIDTH_RATIO);
 
   return (
-    <Background showSignalBloom={false}>
+    <Background>
       <Animated.View style={[styles.container, fade]}>
         <SplashBeat
           durationMs={BEAT_DURATION_MS}

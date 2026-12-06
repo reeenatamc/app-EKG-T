@@ -44,8 +44,18 @@ const BRAND_FILL_ALLOWED = [
 // causas. `ErrorNotice` ya no pinta, solo elige copy.
 const SEMANTIC_ALLOWED = ['src/components/Notice.tsx'];
 
-/** Modulos que pueden tocar la atmosfera del lienzo. */
-const AURORA_ALLOWED = ['src/design/Aurora.tsx'];
+/**
+ * Modulos que pueden tocar el brillo del fondo.
+ *
+ * La malla de manchas se retiro con el rediseno; la regla que la vigilaba se
+ * mantiene sobre lo que la sustituye: la atmosfera no sale del lienzo.
+ */
+const GLOW_ALLOWED = [
+  'src/design/GlowBackground.tsx',
+  'src/design/glow.ts',
+  // Ahi se DEFINE `glowShape`, no se consume.
+  'src/design/tokens.ts',
+];
 
 /** Archivos donde un literal de color es legitimo. */
 const HEX_ALLOWED = ['src/design/tokens.ts'];
@@ -199,8 +209,8 @@ describe('regla de tamano de §12.9 — la alarma no es un fondo grande', () => 
 });
 
 describe('la atmosfera no sale del lienzo', () => {
-  it('`aurora.*` solo lo consumen los tokens y la propia capa 1', () => {
-    expect(filesMatching(/\baurora\.\w+/).sort()).toEqual([...AURORA_ALLOWED].sort());
+  it('el brillo del fondo solo lo consume la capa del fondo', () => {
+    expect(filesMatching(/\b(theme\.glow|glowShape)\b/).sort()).toEqual([...GLOW_ALLOWED].sort());
   });
 });
 

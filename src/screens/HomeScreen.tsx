@@ -51,7 +51,7 @@ export function HomeScreen() {
   const now = new Date();
 
   return (
-    <Background atmosphere="soft" chrome={<AppTabBar />}>
+    <Background chrome={<AppTabBar />}>
       <ScrollView
         contentContainerStyle={[
           styles.content,
