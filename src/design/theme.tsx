@@ -89,20 +89,17 @@ function buildTheme(mode: ThemeMode): Theme {
   const palette = mode === 'dark' ? paperDark : paperLight;
   const kit = mode === 'dark' ? ui.dark : ui.light;
 
-  // El lienzo, la superficie, el filo y el texto salen ya de la paleta del
-  // rediseno, asi que todo lo que los consumia cambia sin tocarlo. La tinta y la
-  // retícula siguen siendo las del papel: son las del trazado real.
+  // El lienzo, la superficie, el filo, el texto, la tinta y la retícula salen
+  // ya de la paleta del rediseno, asi que todo lo que los consumia cambia sin
+  // tocarlo. En oscuro eso quita el tinte ciruela de todo el trazado.
   return {
     mode,
     canvas: kit.groundBottom,
     canvasFlat: kit.groundBottom,
     surface: kit.solid,
-    ink: palette.ink,
     edge: kit.line,
     ...kit,
     art: mode === 'dark' ? ecgArt.dark : ecgArt.light,
-    gridFine: palette.gridFine,
-    gridBold: palette.gridBold,
     bloom: palette.bloom,
   };
 }

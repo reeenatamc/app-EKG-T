@@ -158,15 +158,11 @@ describe('texto sobre el vidrio del rediseno, en el peor punto del fondo', () =>
 
   it.each([
     ['claro: texto alto', ui.light.textHigh, lightCard, 16.98],
-    ['oscuro: texto alto', ui.dark.textHigh, darkCard, 10.13],
+    ['oscuro: texto alto', ui.dark.textHigh, darkCard, 15.21],
+    ['oscuro: texto bajo', ui.dark.textLow, darkCard, 5.22],
   ] as const)('%s mide %f:1', (_label, ink, card, expected) => {
     expect(round(contrastRatio(ink, card))).toBe(expected);
     expect(contrastRatio(ink, card)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
-  });
-
-  it('el texto bajo en oscuro baja de 4.5:1 justo en el centro del brillo', () => {
-    // Fuera del brillo pasa holgado (ver arriba). Solo es secundario.
-    expect(round(contrastRatio(ui.dark.textLow, darkCard))).toBe(3.75);
   });
 });
 
@@ -199,9 +195,9 @@ describe('rediseno «vidrio v6»: texto sobre su fondo', () => {
   const pairs: readonly Pair[] = [
     ['claro: texto alto sobre el fondo', ui.light.textHigh, ui.light.groundBottom, 14.83],
     ['claro: accion principal', ui.light.onPrimary, ui.light.primary, 18.64],
-    ['oscuro: texto alto sobre el fondo', ui.dark.textHigh, ui.dark.groundTop, 16.12],
-    ['oscuro: texto bajo sobre el fondo', ui.dark.textLow, ui.dark.groundTop, 5.97],
-    ['oscuro: accion principal', ui.dark.onPrimary, ui.dark.primary, 16.29],
+    ['oscuro: texto alto sobre el fondo', ui.dark.textHigh, ui.dark.groundTop, 17.25],
+    ['oscuro: texto bajo sobre el fondo', ui.dark.textLow, ui.dark.groundTop, 5.92],
+    ['oscuro: accion principal', ui.dark.onPrimary, ui.dark.primary, 17.59],
   ];
 
   it.each(pairs)('%s mide %f:1', (_label, foreground, background, expected) => {

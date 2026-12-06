@@ -275,28 +275,36 @@ export const ui = {
     ok: '#2F8A5B',
     knob: '#FFFFFF',
     shadow: '#3C1928',
+    /** Tinta del trazado real y retícula de medicion: las del papel claro. */
+    ink: '#150F1A',
+    gridFine: '#E3CBCE',
+    gridBold: '#D0A4AB',
   },
   dark: {
-    groundTop: '#17121A',
-    groundBottom: '#0F0C11',
-    glow: 'rgba(208, 74, 98, 0.28)',
-    glowClear: 'rgba(208, 74, 98, 0)',
-    textHigh: '#F4EEF1',
-    textLow: '#9C8F97',
-    mute: '#5A4F57',
-    line: 'rgba(255, 255, 255, 0.08)',
-    hairline: 'rgba(255, 255, 255, 0.08)',
-    glass: 'rgba(255, 255, 255, 0.05)',
-    glassStrong: 'rgba(255, 255, 255, 0.08)',
-    solid: '#1D1720',
-    solidStrong: '#251E29',
-    primary: '#F4EEF1',
-    onPrimary: '#141214',
-    accent: '#D9506A',
+    groundTop: '#0E0E0F',
+    groundBottom: '#09090A',
+    glow: 'rgba(158, 27, 50, 0.3)',
+    glowClear: 'rgba(158, 27, 50, 0)',
+    textHigh: '#F2F2F3',
+    textLow: '#8E8E93',
+    mute: '#4A4A4F',
+    line: 'rgba(255, 255, 255, 0.07)',
+    hairline: 'rgba(255, 255, 255, 0.07)',
+    glass: 'rgba(28, 28, 30, 0.72)',
+    glassStrong: 'rgba(38, 38, 41, 0.9)',
+    solid: '#1C1C1E',
+    solidStrong: '#262629',
+    primary: '#F2F2F3',
+    onPrimary: '#0B0B0C',
+    accent: '#E0566F',
     accentSoft: '#EE8FA1',
     ok: '#7FD3A3',
     knob: '#FFFFFF',
     shadow: '#000000',
+    /** Tinta del trazado y retícula de medicion en oscuro: grises neutros, sin ciruela. */
+    ink: '#F2F2F3',
+    gridFine: 'rgba(224, 86, 111, 0.1)',
+    gridBold: 'rgba(224, 86, 111, 0.22)',
   },
 } as const;
 
@@ -304,14 +312,14 @@ export const ui = {
  * Geometria del brillo del fondo, medida en la maqueta de 360 puntos de ancho.
  *
  * En claro, elipse de 460 × 300 centrada 50 puntos por encima del borde
- * superior; en oscuro, 420 × 260 a 40 puntos. Se desvanece del todo al 75 % de
+ * superior; en oscuro, 460 × 280 a 70 puntos. Se desvanece del todo al 75 % de
  * su radio y se escala con el ancho de pantalla.
  */
 export const glowShape = {
   refWidth: 360,
   fade: 0.75,
   light: { rx: 460, ry: 300, top: -50 },
-  dark: { rx: 420, ry: 260, top: -40 },
+  dark: { rx: 460, ry: 280, top: -70 },
 } as const;
 
 /**
@@ -330,11 +338,11 @@ export const ecgArt = {
     label: '#857B80',
   },
   dark: {
-    paper: '#1C1520',
-    gridFine: '#2C2030',
-    gridBold: '#46304A',
-    ink: '#F5EBF1',
-    label: '#9C8F97',
+    paper: '#141416',
+    gridFine: 'rgba(224, 86, 111, 0.1)',
+    gridBold: 'rgba(224, 86, 111, 0.22)',
+    ink: '#F2F2F3',
+    label: '#8E8E93',
   },
   /** Paso de la cuadricula fina; la gruesa cada `boldEvery` cuadros. */
   cell: 6,
