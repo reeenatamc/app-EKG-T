@@ -457,6 +457,8 @@ export const layout = {
   onboardingArt: 300,
   analyzingArt: 170,
   twelveLead: 250,
+  /** Aire sobre el saludo del cierre de la prueba, que no lleva cabecera. */
+  thanksTop: 70,
 } as const;
 
 /**

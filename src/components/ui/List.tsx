@@ -135,3 +135,17 @@ const styles = StyleSheet.create({
   texts: { flex: 1, minWidth: 0, gap: inset.hair },
   danger: { fontFamily: type.button.fontFamily },
 });
+
+/**
+ * Estado a la derecha de una fila: «Listo» en verde, el resto en gris.
+ *
+ * Siempre texto, nunca solo color (§12.3), y sin punto delante.
+ *
+ * @param text Estado.
+ * @param ok Cierto si es el estado terminado.
+ * @returns El texto.
+ */
+export function RowStatus({ text, ok = false }: { readonly text: string; readonly ok?: boolean }) {
+  const theme = useTheme();
+  return <Text style={[type.label, { color: ok ? theme.ok : theme.textLow }]}>{text}</Text>;
+}

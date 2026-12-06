@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { useTheme } from '@/design/theme';
-import { ecgArt, shape } from '@/design/tokens';
+import { control, ecgArt, shape } from '@/design/tokens';
 import { beatsFor, gridPath, stripPath, type EcgArtVariant } from '@/ecg/artPath';
 
 interface EcgArtProps {
@@ -138,4 +138,34 @@ function useArtPaths(
 
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', borderCurve: 'continuous', alignSelf: 'stretch' },
+});
+
+/**
+ * Miniatura de lista: 64 × 46 con radio 10.
+ *
+ * @param variant Morfologia.
+ * @param seed Semilla estable del estudio o la hoja.
+ * @returns La miniatura.
+ */
+export function EcgThumb({
+  variant = 'normal',
+  seed = 3,
+}: {
+  readonly variant?: EcgArtVariant;
+  readonly seed?: number;
+}) {
+  return (
+    <EcgArt
+      variant={variant}
+      seed={seed}
+      height={control.thumbHeight}
+      radius={shape.thumb}
+      beats={2}
+      style={thumbStyles.thumb}
+    />
+  );
+}
+
+const thumbStyles = StyleSheet.create({
+  thumb: { width: control.thumbWidth, alignSelf: 'auto' },
 });

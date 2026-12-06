@@ -12,8 +12,11 @@ interface IconButtonProps {
   /** Etiqueta accesible: el icono solo no dice nada a un lector de pantalla. */
   readonly label: string;
   readonly onPress: () => void;
-  /** `glass` sobre el fondo de la app; `camera` sobre el video, siempre oscuro. */
-  readonly tone?: 'glass' | 'camera';
+  /**
+   * `glass` sobre el fondo de la app; `camera` sobre el video, siempre oscuro;
+   * `solid` en tinta principal, para la accion de una tarjeta.
+   */
+  readonly tone?: 'glass' | 'camera' | 'solid';
   /** Lado del boton; por defecto el minimo tactil de 44. */
   readonly side?: number;
 }
@@ -57,9 +60,15 @@ export function IconButton({
  * @param tone Tono pedido.
  * @returns Relleno, filo y color del icono.
  */
-function useIconButtonLook(tone: 'glass' | 'camera') {
+function useIconButtonLook(tone: 'glass' | 'camera' | 'solid') {
   const theme = useTheme();
   const isFlat = useReducedTransparency();
+  if (tone === 'solid') {
+    return {
+      box: { backgroundColor: theme.primary, borderColor: theme.primary },
+      color: theme.onPrimary,
+    };
+  }
   if (tone === 'camera') {
     return {
       box: { backgroundColor: cameraChrome.glass, borderColor: cameraChrome.border },

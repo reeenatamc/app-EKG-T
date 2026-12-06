@@ -2,213 +2,299 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useSession } from '@/auth/session';
 import type { QueuedStudy } from '@/capture/study';
 import { useUploadQueue } from '@/capture/uploadQueue';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Background } from '@/design/Background';
+import { Card } from '@/components/ui/Card';
+import { EcgArt, EcgThumb } from '@/components/ui/EcgArt';
+import { IconButton } from '@/components/ui/IconButton';
+import { ListGroup, ListRow, RowStatus } from '@/components/ui/List';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Screen } from '@/components/ui/Screen';
+import { Greeting, ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { TRIAL_HUB_TEXT as T, TRIAL_STAGE_TEXT } from '@/constants/trialText';
 import { useTheme } from '@/design/theme';
-import { gap } from '@/design/tokens';
+import { control, gap, inset, layout } from '@/design/tokens';
 import { type } from '@/design/type';
-import { useSafePadding } from '@/shell/safePadding';
-import type { TrialSheet } from '@/trial/trialApi';
+import { variantForSheet } from '@/ecg/artPath';
+import { greetingFor } from '@/shell/greeting';
+import { latestLocalFor, sheetGroup, sheetStage, type SheetStage } from '@/trial/sheetStage';
+import type { TrialSheet, TrialState } from '@/trial/trialApi';
 import { useTrial } from '@/trial/trialStore';
-import { TrialCard } from '@/trial/TrialUi';
+import { TrialThanks } from '@/trial/TrialThanks';
+
+/** Cada cuanto se pregunta al servidor por el avance mientras la pantalla esta a la vista. */
+const REFRESH_MS = 5000;
 
 /**
  * «Mis hojas»: el centro del modo prueba.
  *
- * Lista las hojas asignadas y, para cada una, el siguiente paso: fotografiarla,
- * esperar el analisis, ver el resultado y calificar la confianza, o repetirla si
- * no se pudo leer. Cuando todas estan calificadas abre el cuestionario final.
+ * Reparte las hojas asignadas por lo que toca hacer con cada una: fotografiar,
+ * responder, esperar o nada (ya lista). Cada hoja se ve con su imagen
+ * precargada, nunca con la foto que tomo el estudiante. Cuando todas estan
+ * calificadas abre el cuestionario, y al terminarlo muestra el cierre.
+ *
+ * @returns La pantalla.
  */
 export function TrialHubScreen() {
   const router = useRouter();
-  const theme = useTheme();
-  const safe = useSafePadding(gap.lg, gap.xl);
   const state = useTrial((s) => s.state);
   const refresh = useTrial((s) => s.refresh);
-  const start = useTrial((s) => s.start);
-  const studies = useUploadQueue((s) => s.studies);
-  const close = useSession((s) => s.close);
 
   useFocusEffect(
     useCallback(() => {
       void refresh();
-      const timer = setInterval(() => void refresh(), 5000);
+      const timer = setInterval(() => void refresh(), REFRESH_MS);
       return () => clearInterval(timer);
     }, [refresh]),
   );
 
-  if (!state) {
+  if (state === null) {
     return (
-      <Background>
-        <View style={[styles.content, safe]}>
-          <Text style={[type.headline, { color: theme.textHigh }]}>Cargando tus hojas…</Text>
-          <Button
-            label="Ir al inicio"
-            variant="secondary"
-            onPress={() => router.replace('/home')}
-          />
-        </View>
-      </Background>
+      <Screen>
+        <Text style={[type.title, styles.loading]}>{T.loading}</Text>
+        <Button label={T.goHome} variant="secondary" onPress={() => router.replace('/home')} />
+      </Screen>
     );
   }
+  return state.surveyDone ? <TrialThanks state={state} /> : <Hub state={state} />;
+}
 
-  const localFor = (n: number): QueuedStudy | undefined =>
-    [...studies].reverse().find((s) => s.metadata.trial?.caseNumber === n);
+interface Entry {
+  readonly sheet: TrialSheet;
+  readonly local: QueuedStudy | undefined;
+  readonly stage: SheetStage;
+}
 
+function Hub({ state }: { readonly state: TrialState }) {
+  const studies = useUploadQueue((s) => s.studies);
+  const actions = useSheetActions();
+  const entries: Entry[] = state.sheets.map((sheet) => {
+    const local = latestLocalFor(studies, sheet.number);
+    return { sheet, local, stage: sheetStage(sheet, local) };
+  });
+  const group = (g: ReturnType<typeof sheetGroup>) =>
+    entries.filter((e) => sheetGroup(e.stage) === g);
   const allRated = state.total > 0 && state.completed >= state.total;
 
   return (
-    <Background>
-      <ScrollView contentContainerStyle={[styles.content, safe]}>
-        <View style={styles.header}>
-          <Text style={[type.eyebrow, { color: theme.textLow }]}>{state.campaign.name}</Text>
-          <Text style={[type.headline, { color: theme.textHigh }]}>
-            Hola, {state.participant.fullName.split(' ')[0]}
-          </Text>
-          <Text style={[type.body, { color: theme.textLow }]}>
-            Te tocan {state.total} hojas. Busca cada número en las hojas impresas, tómale foto con
-            la app y luego di cuánto confías en el resultado. Llevas {state.completed} de{' '}
-            {state.total}.
-          </Text>
-        </View>
-
-        <TrialCard>
-          <Text style={[type.section, { color: theme.textHigh }]}>Antes de cada foto</Text>
-          <Text style={[type.caption, { color: theme.textLow }]}>
-            Hoja entera, plana y con buena luz. Celular horizontal. Marca las 4 esquinas del papel.
-            En formato elige «3x4 con tira de ritmo»: todas las hojas de la prueba tienen 3 filas de
-            4 derivaciones y una tira larga abajo.
-          </Text>
-        </TrialCard>
-
-        {state.sheets.map((sheet) => (
-          <SheetRow
-            key={sheet.number}
-            sheet={sheet}
-            local={localFor(sheet.number)}
-            onShoot={() => {
-              start(sheet.number);
-              router.push('/capture');
-            }}
-            onOpen={(id) => router.push(`/study/${id}`)}
-            onGuess={(id) =>
-              router.push({
-                pathname: '/trial-guess',
-                params: { local: id, study: sheet.studyId ?? '', sheet: String(sheet.number) },
-              })
-            }
-          />
-        ))}
-
-        {allRated && !state.surveyDone ? (
-          <TrialCard>
-            <Text style={[type.section, { color: theme.textHigh }]}>¡Terminaste las hojas!</Text>
-            <Text style={[type.caption, { color: theme.textLow }]}>
-              Último paso: 15 preguntas cortas, unos 3 minutos.
-            </Text>
-            <Button
-              label="Responder el cuestionario"
-              variant="primary"
-              onPress={() => router.push('/trial-survey')}
-            />
-          </TrialCard>
-        ) : null}
-
-        {state.surveyDone ? (
-          <TrialCard>
-            <Text style={[type.section, { color: theme.textHigh }]}>¡Gracias por participar!</Text>
-            <Text style={[type.caption, { color: theme.textLow }]}>
-              Ya completaste la prueba. Puedes cerrar la app.
-            </Text>
-            <Button
-              label="Cerrar sesión"
-              variant="secondary"
-              onPress={() => void close().then(() => router.replace('/login'))}
-            />
-          </TrialCard>
-        ) : null}
-      </ScrollView>
-    </Background>
+    <Screen header={<HubHeader name={state.participant.fullName} />}>
+      <ProgressCard done={state.completed} total={state.total} />
+      {allRated ? <SurveyCard /> : null}
+      <ShootSection entries={group('shoot')} onShoot={actions.shoot} />
+      <SheetList title={T.toAnswer} entries={group('answer')} onOpen={actions.open} />
+      <SheetList title={T.inProgress} entries={group('progress')} />
+      <SheetList title={T.done} entries={group('done')} onOpen={actions.open} />
+      <Tips />
+    </Screen>
   );
 }
 
-function SheetRow({
-  sheet,
-  local,
-  onShoot,
-  onOpen,
-  onGuess,
-}: {
-  readonly sheet: TrialSheet;
-  readonly local: QueuedStudy | undefined;
-  readonly onShoot: () => void;
-  readonly onOpen: (localId: string) => void;
-  readonly onGuess: (localId: string) => void;
-}) {
-  const theme = useTheme();
-  const uploading = local !== undefined && local.status !== 'uploaded' && sheet.studyId === null;
-  let status: string;
-  let action: React.ReactNode = null;
-
-  if (sheet.trustGiven) {
-    status = '✓ Lista';
-    if (local)
-      action = (
-        <Button label="Ver resultado" variant="secondary" onPress={() => onOpen(local.id)} />
-      );
-  } else if (uploading) {
-    status =
-      local?.status === 'failed' ? 'No se pudo enviar. Revisa el internet.' : 'Enviando la foto…';
-  } else if (sheet.status === 'ready') {
-    status = 'Resultado listo';
-    // Primero lo que cree el estudiante, a ciegas; despues el resultado.
-    action = local ? (
-      !sheet.guessGiven ? (
-        <Button
-          label="¿Qué crees que es? Responde y mira el resultado"
-          variant="primary"
-          onPress={() => onGuess(local.id)}
-        />
-      ) : (
-        <Button
-          label="Ver resultado y calificar"
-          variant="primary"
-          onPress={() => onOpen(local.id)}
-        />
-      )
-    ) : (
-      <Button label="Tomar foto de nuevo" variant="secondary" onPress={onShoot} />
-    );
-  } else if (sheet.status === 'failed') {
-    status =
-      'La app no pudo leer esta foto. Tómala de nuevo, más recta y con las esquinas bien marcadas.';
-    action = <Button label="Tomar foto de nuevo" variant="primary" onPress={onShoot} />;
-  } else if (sheet.studyId !== null) {
-    status = 'Analizando… (20 a 40 segundos)';
-  } else {
-    status = 'Pendiente';
-    action = (
-      <Button label={`Fotografiar hoja ${sheet.number}`} variant="primary" onPress={onShoot} />
-    );
-  }
-
+function HubHeader({ name }: { readonly name: string }) {
+  const first = name.split(' ')[0] ?? name;
   return (
-    <TrialCard>
-      <View style={styles.rowHead}>
-        <Text style={[type.vital, { color: theme.textHigh }]}>Hoja {sheet.number}</Text>
-        <Text style={[type.caption, styles.status, { color: theme.textLow }]}>{status}</Text>
+    <ScreenHeader
+      left={<Greeting lead={`${greetingFor(new Date())},`} name={first} />}
+      right={<Avatar name={first} />}
+    />
+  );
+}
+
+/**
+ * Lo que hace cada toque sobre una hoja: fotografiarla o abrir su siguiente paso.
+ *
+ * @returns Las dos acciones.
+ */
+function useSheetActions() {
+  const router = useRouter();
+  const start = useTrial((s) => s.start);
+
+  const shoot = (n: number) => {
+    start(n);
+    router.push('/capture');
+  };
+  const open = ({ sheet, local, stage }: Entry) => {
+    if (local === undefined) return;
+    if (stage === 'guess') {
+      router.push({
+        pathname: '/trial-guess',
+        params: { local: local.id, study: sheet.studyId ?? '', sheet: String(sheet.number) },
+      });
+      return;
+    }
+    router.push(`/study/${local.id}`);
+  };
+  return { shoot, open };
+}
+
+function ProgressCard({ done, total }: { readonly done: number; readonly total: number }) {
+  const theme = useTheme();
+  return (
+    <Card padded>
+      <View style={styles.progressRow}>
+        <Text style={[type.text, { color: theme.textLow }]}>{T.progress}</Text>
+        <Text style={[type.textStrong, { color: theme.textHigh }]}>
+          {T.progressValue(done, total)}
+        </Text>
       </View>
-      {action}
-    </TrialCard>
+      <ProgressBar
+        value={total === 0 ? 0 : done / total}
+        accessibilityLabel={T.progressValue(done, total)}
+      />
+    </Card>
+  );
+}
+
+function SurveyCard() {
+  const router = useRouter();
+  const theme = useTheme();
+  return (
+    <Card padded style={styles.survey}>
+      <Text style={[type.cardTitle, { color: theme.textHigh }]}>{T.surveyTitle}</Text>
+      <Text style={[type.small, { color: theme.textLow }]}>{T.surveyBody}</Text>
+      <Button
+        label={T.surveyAction}
+        onPress={() => router.push('/trial-survey')}
+        style={styles.surveyButton}
+      />
+    </Card>
+  );
+}
+
+interface ShootProps {
+  readonly entries: readonly Entry[];
+  readonly onShoot: (n: number) => void;
+}
+
+/** Carrusel horizontal de las hojas por fotografiar. */
+function ShootSection({ entries, onShoot }: ShootProps) {
+  if (entries.length === 0) return null;
+  return (
+    <>
+      <SectionHeader title={T.toShoot} aside={String(entries.length)} />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.carousel}
+        contentContainerStyle={styles.carouselContent}
+      >
+        {entries.map((entry) => (
+          <SheetCard
+            key={entry.sheet.number}
+            entry={entry}
+            onShoot={() => onShoot(entry.sheet.number)}
+          />
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
+function SheetCard({ entry, onShoot }: { readonly entry: Entry; readonly onShoot: () => void }) {
+  const theme = useTheme();
+  const n = entry.sheet.number;
+  return (
+    <Card style={styles.sheetCard}>
+      <EcgArt variant={variantForSheet(n)} seed={n} height={layout.sheetArt} large />
+      <View style={styles.sheetMeta}>
+        <View style={styles.sheetTexts}>
+          <Text style={[type.cardTitle, { color: theme.textHigh }]}>{T.sheet(n)}</Text>
+          <Text numberOfLines={2} style={[type.small, { color: theme.textLow }]}>
+            {TRIAL_STAGE_TEXT[entry.stage]}
+          </Text>
+        </View>
+        <ShootButton label={T.shoot(n)} onPress={onShoot} />
+      </View>
+    </Card>
+  );
+}
+
+function ShootButton({ label, onPress }: { readonly label: string; readonly onPress: () => void }) {
+  // El boton de la camara de cada hoja es el unico relleno solido de la tarjeta.
+  return (
+    <IconButton icon="camera" label={label} onPress={onPress} tone="solid" side={control.sheetGo} />
+  );
+}
+
+interface ListProps {
+  readonly title: string;
+  readonly entries: readonly Entry[];
+  readonly onOpen?: (entry: Entry) => void;
+}
+
+function SheetList({ title, entries, onOpen }: ListProps) {
+  if (entries.length === 0) return null;
+  return (
+    <>
+      <SectionHeader title={title} />
+      <ListGroup>
+        {entries.map((entry) => (
+          <ListRow
+            key={entry.sheet.number}
+            title={T.sheet(entry.sheet.number)}
+            subtitle={entry.stage === 'done' ? undefined : TRIAL_STAGE_TEXT[entry.stage]}
+            leading={
+              <EcgThumb variant={variantForSheet(entry.sheet.number)} seed={entry.sheet.number} />
+            }
+            trailing={
+              entry.stage === 'done' ? <RowStatus text={TRIAL_STAGE_TEXT.done} ok /> : undefined
+            }
+            chevron={onOpen !== undefined && entry.local !== undefined && entry.stage !== 'done'}
+            onPress={
+              onOpen !== undefined && entry.local !== undefined ? () => onOpen(entry) : undefined
+            }
+          />
+        ))}
+      </ListGroup>
+    </>
+  );
+}
+
+function Tips() {
+  const theme = useTheme();
+  return (
+    <>
+      <SectionHeader title={T.beforeEach} />
+      <ListGroup>
+        {T.tips.map((tip, k) => (
+          <ListRow
+            key={tip}
+            title={tip}
+            plain
+            leading={
+              <Text style={[type.textStrong, styles.tipNumber, { color: theme.textLow }]}>
+                {k + 1}
+              </Text>
+            }
+          />
+        ))}
+      </ListGroup>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: gap.xl, gap: gap.lg },
-  header: { gap: gap.sm },
-  rowHead: { flexDirection: 'row', alignItems: 'center', gap: gap.lg },
-  status: { flex: 1 },
+  loading: { marginTop: layout.sectionTop, marginBottom: gap.xl },
+  progressRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: gap.md - inset.hair,
+  },
+  survey: { marginTop: gap.md, gap: gap.xs },
+  surveyButton: { marginTop: gap.md },
+  carousel: { marginHorizontal: -layout.screen },
+  carouselContent: { paddingHorizontal: layout.screen, gap: gap.md, paddingBottom: gap.xs },
+  sheetCard: { width: layout.sheetCard, padding: gap.md - inset.hair },
+  sheetMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.sm,
+    paddingTop: gap.md,
+    paddingHorizontal: gap.xs + inset.hair,
+    paddingBottom: gap.xs,
+  },
+  sheetTexts: { flex: 1, gap: inset.hair },
+  tipNumber: { width: gap.lg },
 });

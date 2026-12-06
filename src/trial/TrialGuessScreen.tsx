@@ -1,15 +1,23 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { Background } from '@/design/Background';
-import { useTheme } from '@/design/theme';
-import { brand, gap, radius } from '@/design/tokens';
-import { type } from '@/design/type';
-import { useSafePadding } from '@/shell/safePadding';
+import { Card } from '@/components/ui/Card';
+import { EcgArt } from '@/components/ui/EcgArt';
+import { OptionGrid } from '@/components/ui/OptionGrid';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader, ScreenTitle } from '@/components/ui/ScreenHeader';
+import { InlineMessage } from '@/components/ui/SectionHeader';
+import { SwipeButton } from '@/components/ui/SwipeButton';
+import { TRIAL_GUESS_TEXT as T, TRIAL_HUB_TEXT } from '@/constants/trialText';
+import { gap, inset, layout } from '@/design/tokens';
+import { variantForSheet } from '@/ecg/artPath';
 import { GUESS_OPTIONS, sendGuess, TRIAL_FAILURE_TEXT, type Guess } from '@/trial/trialApi';
 import { useTrial } from '@/trial/trialStore';
+
+/** Las opciones de la cuadricula; «No sé» va aparte, como enlace. */
+const GRID_OPTIONS = GUESS_OPTIONS.filter((option) => option.value !== 'unsure');
 
 /**
  * «¿Qué crees que es?»: se pregunta ANTES de enseñar el resultado de la app.
@@ -17,24 +25,86 @@ import { useTrial } from '@/trial/trialStore';
  * Si se preguntara despues, la respuesta copiaria lo que dijo la app. Asi se
  * puede comparar lo que el estudiante creia con lo que dijo la app y con el
  * diagnostico real. «No sé» es una respuesta valida: nadie tiene que adivinar.
+ *
+ * La hoja se ve con su imagen precargada, no con la foto que se tomo.
+ *
+ * @returns La pantalla.
  */
 export function TrialGuessScreen() {
   const router = useRouter();
-  const theme = useTheme();
-  const safe = useSafePadding(gap.lg, gap.xl);
   const { local, study, sheet } = useLocalSearchParams<{
     local: string;
     study: string;
     sheet: string;
   }>();
+  const guess = useGuess(study, local);
+  const number = Number(sheet) || 0;
+
+  return (
+    <Screen
+      header={<ScreenHeader onBack={() => router.back()} label={TRIAL_HUB_TEXT.sheet(number)} />}
+      foot={
+        <SwipeButton
+          label={T.submit}
+          onConfirm={() => void guess.submit()}
+          busy={guess.busy}
+          disabled={guess.choice === null}
+        />
+      }
+    >
+      <GuessBody number={number} guess={guess} />
+    </Screen>
+  );
+}
+
+type GuessState = ReturnType<typeof useGuess>;
+
+function GuessBody({ number, guess }: { readonly number: number; readonly guess: GuessState }) {
+  return (
+    <>
+      <ScreenTitle title={T.title} subtitle={T.subtitle} />
+      <Card style={styles.art}>
+        <EcgArt variant={variantForSheet(number)} seed={number} height={layout.guessArt} large />
+      </Card>
+      <InlineMessage text={guess.error} />
+      <View style={styles.options}>
+        <OptionGrid
+          options={GRID_OPTIONS}
+          value={guess.choice}
+          onChange={guess.choose}
+          accessibilityLabel={T.options}
+        />
+      </View>
+      <Button
+        label={T.unsure}
+        variant={guess.choice === 'unsure' ? 'link' : 'quiet'}
+        onPress={() => guess.choose('unsure')}
+      />
+    </>
+  );
+}
+
+/**
+ * Eleccion y envio de la respuesta.
+ *
+ * @param study Identificador del estudio en el servidor.
+ * @param local Identificador del estudio en este telefono, para abrir el resultado.
+ * @returns Estado y acciones.
+ */
+function useGuess(study: string | undefined, local: string | undefined) {
+  const router = useRouter();
   const setTrial = useTrial((s) => s.set);
   const [choice, setChoice] = useState<Guess | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const choose = (value: Guess) => {
+    setChoice(value);
+    setError(null);
+  };
   const submit = async () => {
     if (choice === null || !study) {
-      setError('Elige una opción. Si no estás seguro, elige «No sé».');
+      setError(T.missing);
       return;
     }
     setBusy(true);
@@ -47,68 +117,10 @@ export function TrialGuessScreen() {
     setTrial(result.value);
     router.replace(`/study/${local}`);
   };
-
-  return (
-    <Background>
-      <ScrollView contentContainerStyle={[styles.content, safe]}>
-        <View style={styles.header}>
-          <Text style={[type.eyebrow, { color: theme.textLow }]}>Hoja {sheet}</Text>
-          <Text style={[type.headline, { color: theme.textHigh }]}>¿Qué crees que es?</Text>
-          <Text style={[type.body, { color: theme.textLow }]}>
-            Mira la hoja impresa y elige lo que te parece. Después verás lo que dijo la app. No hay
-            respuestas buenas ni malas.
-          </Text>
-        </View>
-
-        <View style={styles.options}>
-          {GUESS_OPTIONS.map((o) => {
-            const on = o.value === choice;
-            return (
-              <Pressable
-                key={o.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  setChoice(o.value);
-                  setError(null);
-                }}
-                style={[
-                  styles.option,
-                  {
-                    borderColor: on ? brand.carmine : theme.edge,
-                    backgroundColor: on ? brand.carmine : theme.surface,
-                  },
-                ]}
-              >
-                <Text style={[type.body, { color: on ? '#FFFFFF' : theme.textHigh }]}>
-                  {o.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {error ? <Text style={[type.body, { color: theme.textHigh }]}>{error}</Text> : null}
-
-        <Button
-          label={busy ? 'Guardando…' : 'Ver el resultado de la app'}
-          variant="primary"
-          disabled={busy}
-          onPress={() => void submit()}
-        />
-      </ScrollView>
-    </Background>
-  );
+  return { choice, choose, submit, busy, error };
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: gap.xl, gap: gap.lg },
-  header: { gap: gap.sm },
-  options: { gap: gap.sm },
-  option: {
-    borderWidth: 1,
-    borderRadius: radius.tile,
-    paddingHorizontal: gap.lg,
-    paddingVertical: gap.md,
-  },
+  art: { marginTop: gap.lg, padding: gap.sm },
+  options: { marginTop: inset.tile },
 });
