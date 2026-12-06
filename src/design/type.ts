@@ -45,6 +45,39 @@ export const type = {
     lineHeight: 32,
     letterSpacing: -0.5,
   },
+
+  // --- Escala del rediseno «vidrio v6». letterSpacing en puntos: em × tamano. ---
+
+  /** Titular de pantalla: 30/36, −0,025 em. */
+  title: { fontFamily: font.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.75 },
+  /** Saludo de dos lineas del inicio y de «Mis hojas»: 28/34. */
+  greeting: { fontFamily: font.medium, fontSize: 28, lineHeight: 34, letterSpacing: -0.56 },
+  /** Cabecera de seccion con su enlace «Ver todo» a la derecha. */
+  sectionTitle: { fontFamily: font.semibold, fontSize: 17, lineHeight: 22, letterSpacing: -0.17 },
+  /** Titulo de tarjeta, como «Nuevo electrocardiograma». */
+  cardTitle: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24 },
+  /** Cuerpo de la interfaz: 15/22. */
+  text: { fontFamily: font.regular, fontSize: 15, lineHeight: 22 },
+  /** Cuerpo con peso: titulo de una fila, opcion elegible. */
+  textStrong: { fontFamily: font.medium, fontSize: 15, lineHeight: 20 },
+  /** Texto pequeno: fechas, pistas, notas al pie. 13/18. */
+  small: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
+  /** Etiqueta de campo o de grupo, sobre el control. */
+  label: { fontFamily: font.medium, fontSize: 13, lineHeight: 18 },
+  /** Etiqueta de boton. */
+  button: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
+  /** Etiqueta de la barra de pestanas. */
+  tab: { fontFamily: font.medium, fontSize: 11, lineHeight: 14 },
+  /** Cifra grande del resultado de una hoja. */
+  bigNumber: { fontFamily: font.semibold, fontSize: 54, lineHeight: 58, letterSpacing: -2.4 },
+  /** Recuento del resumen del inicio. */
+  stat: { fontFamily: font.semibold, fontSize: 26, lineHeight: 30, letterSpacing: -0.78 },
+  /** Valor de una medida del estudio. */
+  measure: { fontFamily: font.semibold, fontSize: 19, lineHeight: 24, letterSpacing: -0.38 },
+  /** Pregunta del cuestionario, una por pantalla. */
+  question: { fontFamily: font.medium, fontSize: 25, lineHeight: 33, letterSpacing: -0.38 },
+  /** Digito del codigo de verificacion y de la escala de 1 a 5. */
+  digit: { fontFamily: font.semibold, fontSize: 24, lineHeight: 30 },
 } as const;
 
 /**

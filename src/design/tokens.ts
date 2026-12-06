@@ -250,10 +250,226 @@ export const semantic = {
   ok: '#3DF57E',
 } as const;
 
-/** Radios compartidos: tarjetas suaves y controles en cápsula. */
-export const radius = { pill: 999, card: 28, tile: 24, chip: 12 } as const;
+/**
+ * Radios compartidos.
+ *
+ * `pill` queda solo para lo que de verdad es redondo —el pulgar de un
+ * interruptor, un avatar, el disparador—. Botones, campos y opciones son
+ * rectangulos redondeados (ver `shape`), nunca pastillas.
+ */
+export const radius = { pill: 999, card: 22, tile: 18, chip: 12 } as const;
 
 export const gap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
+
+// ---------------------------------------------------------------------------
+// Rediseno «vidrio v6»: fondo con un brillo carmin arriba y vidrio blanco.
+// ---------------------------------------------------------------------------
+
+/**
+ * Paleta de interfaz del rediseno, por tema.
+ *
+ * Sale de la maqueta aprobada (fondo «brillo arriba»): un gris casi blanco con
+ * un unico resplandor carmin arriba al centro, y encima vidrio mas blanco que
+ * el de la version con manchas. En oscuro, ciruela casi negra con el mismo
+ * resplandor algo mas fuerte y vidrio apenas insinuado.
+ *
+ * - `ground*` y `glow*` solo los consume el fondo.
+ * - `glass` es la tarjeta y `glassStrong` lo que se toca (campos, opciones, la
+ *   barra de pestanas). `solid*` son sus caidas opacas cuando la transparencia
+ *   esta reducida (§12.6).
+ * - `primary` es el relleno de la accion principal: casi negro en claro y casi
+ *   blanco en oscuro, con `onPrimary` invertido encima.
+ * - `accent` es el carmin de los DETALLES: barras de progreso y de resultado,
+ *   estrellas, radio elegido, interruptores, esquinas. Nunca rellena un boton.
+ *
+ * `textLow` en claro mide 3.57:1 sobre el fondo, por debajo del 4.5:1 de §7. Es
+ * el gris que pidio la autora para el texto secundario; el texto que hay que
+ * leer para decidir algo va siempre en `textHigh`.
+ */
+export const ui = {
+  light: {
+    groundTop: '#FBFAFA',
+    groundBottom: '#F2EFF0',
+    glow: 'rgba(201, 86, 107, 0.2)',
+    glowClear: 'rgba(201, 86, 107, 0)',
+    textHigh: '#141214',
+    textLow: '#857B80',
+    mute: '#BDB3B8',
+    line: 'rgba(20, 18, 20, 0.08)',
+    hairline: 'rgba(20, 18, 20, 0.06)',
+    glass: 'rgba(255, 255, 255, 0.72)',
+    glassStrong: 'rgba(255, 255, 255, 0.9)',
+    solid: '#FFFFFF',
+    solidStrong: '#FFFFFF',
+    primary: '#141214',
+    onPrimary: '#FFFFFF',
+    accent: '#9E1B32',
+    accentSoft: '#C9566B',
+    ok: '#2F8A5B',
+    knob: '#FFFFFF',
+    shadow: '#28141E',
+  },
+  dark: {
+    groundTop: '#17121A',
+    groundBottom: '#0F0C11',
+    glow: 'rgba(208, 74, 98, 0.28)',
+    glowClear: 'rgba(208, 74, 98, 0)',
+    textHigh: '#F4EEF1',
+    textLow: '#9C8F97',
+    mute: '#5A4F57',
+    line: 'rgba(255, 255, 255, 0.08)',
+    hairline: 'rgba(255, 255, 255, 0.08)',
+    glass: 'rgba(255, 255, 255, 0.05)',
+    glassStrong: 'rgba(255, 255, 255, 0.08)',
+    solid: '#1D1720',
+    solidStrong: '#251E29',
+    primary: '#F4EEF1',
+    onPrimary: '#141214',
+    accent: '#D9506A',
+    accentSoft: '#EE8FA1',
+    ok: '#7FD3A3',
+    knob: '#FFFFFF',
+    shadow: '#000000',
+  },
+} as const;
+
+/**
+ * Hoja de electrocardiograma de las imagenes precargadas (`EcgArt`).
+ *
+ * NO ES LA RETICULA DE MEDICION. Es ilustracion: miniaturas de hojas y
+ * estudios que antes ensenaban la foto del usuario. La retícula calibrada del
+ * visor real sigue en `gridFine`/`gridBold` de `paperLight`/`paperDark`.
+ */
+export const ecgArt = {
+  light: {
+    paper: '#FBF6F6',
+    gridFine: '#F0D9DC',
+    gridBold: '#E3B7BE',
+    ink: '#1F1622',
+    label: '#857B80',
+  },
+  dark: {
+    paper: '#1C1520',
+    gridFine: '#2C2030',
+    gridBold: '#46304A',
+    ink: '#F5EBF1',
+    label: '#9C8F97',
+  },
+  /** Paso de la cuadricula fina; la gruesa cada `boldEvery` cuadros. */
+  cell: 6,
+  cellLarge: 8,
+  boldEvery: 5,
+  fineStroke: 0.6,
+  boldStroke: 0.9,
+  ink: 1.6,
+  inkThin: 1.1,
+  inkBold: 2.2,
+} as const;
+
+/**
+ * Controles sobre el video de la camara, que siempre es oscuro.
+ *
+ * Vidrio blanco muy tenue y marcas finas blancas: la camara no cambia con el
+ * tema, porque lo que hay debajo es la escena y no el lienzo.
+ */
+export const cameraChrome = {
+  glass: 'rgba(255, 255, 255, 0.16)',
+  border: 'rgba(255, 255, 255, 0.22)',
+  bar: 'rgba(20, 20, 20, 0.35)',
+  barBorder: 'rgba(255, 255, 255, 0.14)',
+  message: 'rgba(0, 0, 0, 0.3)',
+  ink: '#FFFFFF',
+} as const;
+
+/**
+ * Radios del rediseno. Sin pastillas: todo es rectangulo redondeado.
+ *
+ * Tarjetas ~22, botones y opciones 14-16, controles pequenos 10-14.
+ */
+export const shape = {
+  hero: 24,
+  card: 22,
+  tabBar: 22,
+  tile: 18,
+  art: 18,
+  swipe: 18,
+  control: 16,
+  field: 14,
+  option: 14,
+  iconButton: 14,
+  knob: 14,
+  segment: 14,
+  segmentTile: 10,
+  thumb: 10,
+  tag: 8,
+  check: 7,
+  bar: 4,
+} as const;
+
+/** Alturas y lados de los controles del rediseno, en puntos. */
+export const control = {
+  button: 56,
+  swipe: 58,
+  knob: 48,
+  knobInset: 5,
+  field: 54,
+  option: 50,
+  iconButton: 44,
+  segment: 38,
+  segmentPad: 4,
+  codeCell: 58,
+  scaleCell: 58,
+  toggleWidth: 46,
+  toggleHeight: 28,
+  toggleThumb: 22,
+  toggleInset: 3,
+  radio: 22,
+  radioRing: 1.5,
+  radioFill: 7,
+  checkbox: 22,
+  progress: 4,
+  tabBar: 66,
+  tabCapture: 52,
+  avatar: 44,
+  avatarLarge: 56,
+  star: 32,
+  thumbWidth: 64,
+  thumbHeight: 46,
+  sheetGo: 40,
+  icon: 20,
+  iconSmall: 16,
+  focusRing: 1.5,
+} as const;
+
+/** Margenes de composicion del rediseno. */
+export const layout = {
+  /** Margen lateral de toda pantalla. */
+  screen: 20,
+  /** La barra de pestanas flota a esta distancia de los lados. */
+  tabInset: 16,
+  /** El pie de accion flota a esta distancia de los lados. */
+  footInset: 12,
+  sectionTop: 26,
+  sectionBottom: 12,
+  labelTop: 24,
+  heroArt: 110,
+  sheetCard: 232,
+  sheetArt: 150,
+  guessArt: 150,
+  resultArt: 130,
+  onboardingArt: 300,
+  analyzingArt: 170,
+  twelveLead: 250,
+} as const;
+
+/**
+ * Deslizar para confirmar.
+ *
+ * `threshold` es la fraccion del recorrido que confirma; antes de eso, soltar
+ * devuelve el pomo a su sitio. `labelFade` es la fraccion a la que la etiqueta
+ * ya se ha desvanecido del todo.
+ */
+export const swipe = { threshold: 0.86, labelFade: 0.55, doneHoldMs: 450 } as const;
 
 export const motion = { micro: 200, card: 350, screen: 500 } as const;
 

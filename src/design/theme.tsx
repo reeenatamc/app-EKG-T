@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { auroraOpacity, paperDark, paperLight } from '@/design/tokens';
+import { auroraOpacity, ecgArt, paperDark, paperLight, ui } from '@/design/tokens';
 import { useSettings, type ThemeMode } from '@/state/settings';
 
 export interface Theme {
@@ -49,22 +49,67 @@ export interface Theme {
    * atmosfera va detras del contenido o no es atmosfera.
    */
   readonly auroraOpacity: number;
+
+  // --- Rediseno «vidrio v6». Valores de `ui` y `ecgArt` en tokens.ts. ---
+
+  /** Extremos del degradado vertical del fondo. */
+  readonly groundTop: string;
+  readonly groundBottom: string;
+  /** Resplandor carmin de arriba al centro, y su version transparente. */
+  readonly glow: string;
+  readonly glowClear: string;
+  /** Gris de lo inactivo: anillo de radio, pista de interruptor, estrella vacia. */
+  readonly mute: string;
+  /** Separador entre filas y pista de barras. */
+  readonly line: string;
+  /** Filo de una superficie de vidrio. */
+  readonly hairline: string;
+  /** Vidrio de tarjeta y vidrio de lo que se toca. */
+  readonly glass: string;
+  readonly glassStrong: string;
+  /** Caidas opacas del vidrio con la transparencia reducida. */
+  readonly solid: string;
+  readonly solidStrong: string;
+  /** Relleno de la accion principal y su tinta. */
+  readonly primary: string;
+  readonly onPrimary: string;
+  /** Carmin de detalle. Nunca rellena un boton. */
+  readonly accent: string;
+  readonly accentSoft: string;
+  /** Estado «listo». Siempre acompanado de su texto. */
+  readonly ok: string;
+  /** Pomo del interruptor y del deslizador. */
+  readonly knob: string;
+  /** Color de sombra de las superficies de vidrio; en oscuro no hay sombra. */
+  readonly shadow: string;
+  /** Hoja de las imagenes precargadas de electrocardiograma. */
+  readonly art: {
+    readonly paper: string;
+    readonly gridFine: string;
+    readonly gridBold: string;
+    readonly ink: string;
+    readonly label: string;
+  };
 }
 
 const ThemeContext = createContext<Theme | null>(null);
 
 function buildTheme(mode: ThemeMode): Theme {
   const palette = mode === 'dark' ? paperDark : paperLight;
+  const kit = mode === 'dark' ? ui.dark : ui.light;
 
+  // El lienzo, la superficie, el filo y el texto salen ya de la paleta del
+  // rediseno, asi que todo lo que los consumia cambia sin tocarlo. La tinta y la
+  // retícula siguen siendo las del papel: son las del trazado real.
   return {
     mode,
-    canvas: palette.canvas,
-    canvasFlat: palette.canvasFlat,
-    surface: palette.surface,
+    canvas: kit.groundBottom,
+    canvasFlat: kit.groundBottom,
+    surface: kit.solid,
     ink: palette.ink,
-    edge: palette.edge,
-    textHigh: palette.textHigh,
-    textLow: palette.textLow,
+    edge: kit.line,
+    ...kit,
+    art: mode === 'dark' ? ecgArt.dark : ecgArt.light,
     gridFine: palette.gridFine,
     gridBold: palette.gridBold,
     bloom: palette.bloom,

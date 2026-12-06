@@ -16,6 +16,7 @@ import {
   paperDark,
   paperLight,
   semantic,
+  ui,
 } from '@/design/tokens';
 
 /**
@@ -207,5 +208,28 @@ describe('texto de la tarjeta principal sobre su degradado', () => {
   ] as const)('hueso sobre %s mide %f:1', (_label, surface, expected) => {
     expect(round(contrastRatio(brand.onCarmine, surface))).toBe(expected);
     expect(contrastRatio(brand.onCarmine, surface)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
+  });
+});
+
+describe('rediseno «vidrio v6»: texto sobre su fondo', () => {
+  // El fondo es un degradado; se mide contra el extremo mas oscuro en claro y
+  // el mas claro en oscuro, que son los peores para cada texto.
+  const pairs: readonly Pair[] = [
+    ['claro: texto alto sobre el fondo', ui.light.textHigh, ui.light.groundBottom, 16.32],
+    ['claro: accion principal', ui.light.onPrimary, ui.light.primary, 18.64],
+    ['oscuro: texto alto sobre el fondo', ui.dark.textHigh, ui.dark.groundTop, 16.12],
+    ['oscuro: texto bajo sobre el fondo', ui.dark.textLow, ui.dark.groundTop, 5.97],
+    ['oscuro: accion principal', ui.dark.onPrimary, ui.dark.primary, 16.29],
+  ];
+
+  it.each(pairs)('%s mide %f:1', (_label, foreground, background, expected) => {
+    expect(round(contrastRatio(foreground, background))).toBe(expected);
+    expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);
+  });
+
+  it('el texto bajo en claro queda por debajo de 4.5:1, y por eso es solo secundario', () => {
+    // El gris lo eligio la autora. Este test deja la cifra a la vista para que
+    // nadie lo use en un texto que haga falta leer para decidir.
+    expect(round(contrastRatio(ui.light.textLow, ui.light.groundBottom))).toBe(3.57);
   });
 });

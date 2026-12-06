@@ -1,6 +1,6 @@
 import { Platform, type ViewStyle } from 'react-native';
 
-import { glass } from '@/design/tokens';
+import { glass, ui } from '@/design/tokens';
 
 /**
  * Sombras de superficie opaca.
@@ -68,3 +68,30 @@ export const chromeShadow: ViewStyle = Platform.select<ViewStyle>({
   android: { elevation: CHROME_ELEVATION },
   default: {},
 });
+
+const GLASS_ELEVATION = 2;
+
+/**
+ * Sombra del vidrio del rediseno: muy baja y muy ancha, como en la maqueta
+ * (0 1 2 y 0 8 24 con alfa de 4 y 6 %). En oscuro no hay sombra: sobre ciruela
+ * casi negra no se ve y solo ensucia el filo.
+ *
+ * @param mode Tema en curso.
+ * @returns La sombra por plataforma, o ninguna en oscuro.
+ */
+export function glassShadow(mode: 'light' | 'dark'): ViewStyle {
+  if (mode === 'dark') {
+    return {};
+  }
+
+  return Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: ui.light.shadow,
+      shadowOpacity: 0.06,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 8 },
+    },
+    android: { elevation: GLASS_ELEVATION },
+    default: {},
+  });
+}
