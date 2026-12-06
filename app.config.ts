@@ -10,10 +10,10 @@ import packageJson from './package.json';
 // «Cannot find module», verificado con `npx expo config`.
 //
 // Para que no se desincronicen, `src/design/palette.test.ts` comprueba que estos
-// dos valores son exactamente `identity.bone` e `identity.plum`. Si alguien
+// dos valores son exactamente `identity.bone` e `identity.night`. Si alguien
 // cambia la paleta y se olvida de este archivo, la suite lo dice.
 const BONE = '#FCF8F4';
-const PLUM = '#171019';
+const NIGHT = '#0E0E0F';
 
 // Identificador unico de la app en las tiendas. iOS y Android comparten valor
 // para evitar divergencias entre plataformas.
@@ -94,7 +94,7 @@ const config: ExpoConfig = {
         backgroundColor: BONE,
         dark: {
           image: './assets/splash-icon-dark.png',
-          backgroundColor: PLUM,
+          backgroundColor: NIGHT,
         },
       },
     ],

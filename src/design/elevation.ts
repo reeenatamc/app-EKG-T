@@ -18,7 +18,7 @@ import { glass, ui } from '@/design/tokens';
  * lleva contorno— y ademas la sombra es ancha y baja, un halo y no un contorno
  * desplazado.
  *
- * El color en iOS sale de `glass.shadow`, que es carmin-ciruela y no un gris
+ * El color en iOS sale de `glass.shadow`, que es carmin oscuro y no un gris
  * ajeno. Android no deja elegir color de elevacion: ahi la sombra es gris del
  * sistema, y es una diferencia asumida entre plataformas.
  */

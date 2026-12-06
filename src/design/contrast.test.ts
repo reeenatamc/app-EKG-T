@@ -52,11 +52,11 @@ describe('texto y trazado, suelo de 4.5:1 de §7', () => {
     ['claro: texto alto sobre superficie', paperLight.textHigh, paperLight.surface, 17.4],
     ['claro: texto bajo sobre superficie', paperLight.textLow, paperLight.surface, 6.73],
     ['claro: trazado sobre superficie', paperLight.ink, paperLight.surface, 18.66],
-    ['oscuro: texto alto sobre lienzo', paperDark.textHigh, paperDark.canvas, 16.04],
-    ['oscuro: texto bajo sobre lienzo', paperDark.textLow, paperDark.canvas, 8.09],
-    ['oscuro: texto alto sobre superficie', paperDark.textHigh, paperDark.surface, 12.59],
-    ['oscuro: texto bajo sobre superficie', paperDark.textLow, paperDark.surface, 6.35],
-    ['oscuro: trazado sobre superficie', paperDark.ink, paperDark.surface, 12.59],
+    ['oscuro: texto alto sobre lienzo', paperDark.textHigh, paperDark.canvas, 17.25],
+    ['oscuro: texto bajo sobre lienzo', paperDark.textLow, paperDark.canvas, 5.92],
+    ['oscuro: texto alto sobre superficie', paperDark.textHigh, paperDark.surface, 15.21],
+    ['oscuro: texto bajo sobre superficie', paperDark.textLow, paperDark.surface, 5.22],
+    ['oscuro: trazado sobre superficie', paperDark.ink, paperDark.surface, 15.21],
     ['etiqueta sobre carmin (boton primario)', brand.onCarmine, brand.carmine, 7.48],
     ['carmin sobre hueso (boton invertido)', brand.carmine, paperLight.surface, 7.83],
   ];
@@ -74,7 +74,7 @@ describe('vidrio, medido sobre el compuesto y no sobre el token', () => {
   });
 
   it('el texto oscuro aguanta el peor fondo posible bajo el vidrio', () => {
-    expect(round(contrastRatio(paperDark.textHigh, GLASS_DARK))).toBe(4.84);
+    expect(round(contrastRatio(paperDark.textHigh, GLASS_DARK))).toBe(6.35);
   });
 
   it('con el tinte anterior el vidrio incumplia, que es por lo que subio', () => {
@@ -89,7 +89,7 @@ describe('vidrio, medido sobre el compuesto y no sobre el token', () => {
 describe('contornos de control, suelo de 3:1 de la WCAG 1.4.11', () => {
   it('el filo del carmin se distingue del lienzo en los dos temas', () => {
     expect(round(contrastRatio(brand.edge, paperLight.canvas))).toBe(3.59);
-    expect(round(contrastRatio(brand.edge, paperDark.canvas))).toBe(3.97);
+    expect(round(contrastRatio(brand.edge, paperDark.canvas))).toBe(4.11);
     expect(contrastRatio(brand.edge, paperLight.canvas)).toBeGreaterThanOrEqual(
       WCAG_BOUNDARY_FLOOR,
     );
@@ -102,12 +102,12 @@ describe('una tarjeta tiene filo propio', () => {
     // El par superficie/lienzo era 1.04:1 antes del rediseno, o sea invisible:
     // la forma de la tarjeta la dibujaba el aurora que tenia detras.
     expect(round(contrastRatio(paperLight.edge, paperLight.surface))).toBe(1.9);
-    expect(round(contrastRatio(paperDark.edge, paperDark.surface))).toBe(1.84);
+    expect(round(contrastRatio(paperDark.edge, paperDark.surface))).toBe(1.93);
   });
 
   it('el lienzo y la superficie ya no son el mismo color', () => {
     expect(round(contrastRatio(paperLight.canvas, paperLight.surface))).toBe(1.3);
-    expect(round(contrastRatio(paperDark.canvas, paperDark.surface))).toBe(1.27);
+    expect(round(contrastRatio(paperDark.canvas, paperDark.surface))).toBe(1.13);
   });
 });
 
@@ -182,7 +182,7 @@ describe('texto de la tarjeta principal sobre su degradado', () => {
     ['claro: foco con brillo', toHex(lit(hero.light.focus)), 5.2],
     ['claro: esquina en sombra', hero.light.edge, 10.23],
     ['oscuro: foco con brillo', toHex(lit(hero.dark.focus)), 9.12],
-    ['oscuro: esquina en sombra', hero.dark.edge, 16.81],
+    ['oscuro: esquina en sombra', hero.dark.edge, 16.1],
   ] as const)('hueso sobre %s mide %f:1', (_label, surface, expected) => {
     expect(round(contrastRatio(brand.onCarmine, surface))).toBe(expected);
     expect(contrastRatio(brand.onCarmine, surface)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);

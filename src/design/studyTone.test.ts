@@ -20,7 +20,7 @@ describe('tonos de estado de un estudio', () => {
 
   it('LOS DOS TEMAS CUBREN LOS MISMOS ESTADOS', () => {
     // Un estado sin tono en un tema pintaria undefined, que en pantalla es negro
-    // sobre ciruela: ilegible justo en el caso que hay que atender.
+    // sobre el gris oscuro: ilegible justo en el caso que hay que atender.
     expect(Object.keys(studyTone.dark).sort()).toEqual(Object.keys(studyTone.light).sort());
   });
 });

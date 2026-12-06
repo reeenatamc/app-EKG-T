@@ -622,7 +622,7 @@ bloque de tinta pasando por debajo, que es lo que ya estaba medido.
 
 Decisión de la autora sobre la marcha: las pantallas sólidas van en **blanco**, no
 en el hueso en sombra. Se añade `canvasFlat` — `identity.bone` en claro,
-`identity.plum` en oscuro, donde el extremo ya era el fondo.
+`identity.night` en oscuro, donde el extremo ya era el fondo.
 
 En claro eso deja el lienzo y la superficie **del mismo color**, así que la forma
 de una tarjeta la dibuja únicamente su filo, medido en **1.82:1**. No es un

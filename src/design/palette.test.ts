@@ -230,13 +230,13 @@ describe('§2 — un literal de color fuera de los tokens es un bug', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('el hueso no es blanco puro y la ciruela no es negro puro', () => {
+  it('el hueso no es blanco puro y la noche no es negro puro', () => {
     // Un blanco o un negro puros no existen en ningun papel y delatan una
     // pantalla. Se comprueba tambien en los dos temas, no solo en la identidad.
     const pure = ['#FFFFFF', '#FFF', '#000000', '#000'];
     const values = [
       identity.bone,
-      identity.plum,
+      identity.night,
       identity.carmine,
       paperLight.canvas,
       paperLight.surface,
@@ -252,7 +252,7 @@ describe('§2 — un literal de color fuera de los tokens es un bug', () => {
 });
 
 describe('la configuracion nativa no se desincroniza de la paleta', () => {
-  it('el splash y el icono adaptativo usan hueso y ciruela', () => {
+  it('el splash y el icono adaptativo usan hueso y noche', () => {
     // `app.config.ts` no puede importar tokens.ts: el cargador de Expo lo
     // transpila a CommonJS y no resuelve modulos .ts propios. Este test es lo que
     // sustituye al import, y hace falta porque el primer fotograma del sistema y
@@ -260,11 +260,11 @@ describe('la configuracion nativa no se desincroniza de la paleta', () => {
     const config = stripComments(readFileSync(join(process.cwd(), 'app.config.ts'), 'utf8'));
 
     expect(config).toContain(`const BONE = '${identity.bone}'`);
-    expect(config).toContain(`const PLUM = '${identity.plum}'`);
+    expect(config).toContain(`const NIGHT = '${identity.night}'`);
     // Y que no haya quedado otro hex suelto, como el #E6F4FE de plantilla que
     // pintaba el fondo del icono de azul claro.
     const strays = [...config.matchAll(/'#[0-9a-fA-F]{3,8}'/g)].map((match) => match[0]);
-    expect(strays).toEqual([`'${identity.bone}'`, `'${identity.plum}'`]);
+    expect(strays).toEqual([`'${identity.bone}'`, `'${identity.night}'`]);
   });
 });
 

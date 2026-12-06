@@ -28,7 +28,7 @@ interface SignalBloomLayerProps {
  * salmon-rosa-lila, exactamente los mismos tres colores que los blobs del aurora
  * que tiene detras: el elemento firma del sistema estaba pintado del color de su
  * propio fondo y no se veia. Ahora es sombra sobre hueso y resplandor sobre
- * ciruela, asi que siempre se separa de lo que hay debajo.
+ * gris oscuro, asi que siempre se separa de lo que hay debajo.
  *
  * Devuelve nodos Skia; el Canvas lo posee Background (§1).
  *

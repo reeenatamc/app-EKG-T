@@ -16,7 +16,7 @@ const ASPECT_RATIO = 3;
  * Existe porque en el arranque real el latido se ve durante unos ochocientos
  * milisegundos y no da tiempo a revisarlo. Aqui se puede repetir a voluntad y,
  * sobre todo, comprobar como se comporta el gradiente en cada tema: se diseno
- * sobre crema, y sobre el ciruela del tema oscuro hay que mirarlo.
+ * sobre crema, y sobre el gris del tema oscuro hay que mirarlo.
  *
  * Pulsar vuelve a lanzarlo remontando el componente.
  *

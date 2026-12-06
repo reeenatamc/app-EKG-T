@@ -35,7 +35,7 @@ export interface Theme {
   /**
    * Color del latido difuso de la capa 2.
    *
-   * Se invierte con el tema: sombra sobre hueso, resplandor sobre ciruela. Antes
+   * Se invierte con el tema: sombra sobre hueso, resplandor sobre noche. Antes
    * usaba los mismos tres colores que los blobs que tiene detras, asi que el
    * elemento firma del sistema estaba pintado del color de su propio fondo.
    */

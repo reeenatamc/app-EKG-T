@@ -4,9 +4,9 @@
  * Un literal de color, tamano, radio o duracion fuera de este archivo es un
  * bug. Si falta un valor, se anade aqui; no se escribe suelto en un estilo.
  *
- * La identidad de la aplicacion es **carmin, hueso y ciruela**. El sujeto es
- * una hoja de electrocardiograma: papel hueso, retícula carmin, tinta ciruela
- * casi negra. Todo lo demas se deriva de esos tres valores.
+ * La identidad de la aplicacion es **carmin, hueso y noche**. El sujeto es
+ * una hoja de electrocardiograma: papel hueso, retícula carmin y tinta casi
+ * negra. Todo lo demas se deriva de esos tres valores.
  */
 
 /**
@@ -21,13 +21,14 @@
  * - **hueso** es blanco calido. Queda como color de identidad; las pantallas de
  *   producto del tema claro pasaron a blanco neutro por decision de la autora
  *   (ver `paperLight.canvasFlat`).
- * - **ciruela** es el #171019 del tema oscuro, ahora estructural: es la tinta
- *   del tema claro, el lienzo del oscuro y la sombra de los dos.
+ * - **noche** es el gris casi negro y neutro del tema oscuro. Sustituye a la
+ *   ciruela de antes: el tinte morado del oscuro se descarto por decision de la
+ *   autora, y el oscuro queda en grises neutros con el carmin solo de detalle.
  */
 export const identity = {
   carmine: '#9E1B32',
   bone: '#FCF8F4',
-  plum: '#171019',
+  night: '#0E0E0F',
 } as const;
 
 /**
@@ -62,8 +63,8 @@ export const brand = {
  * son el bisel, iluminado arriba y a la izquierda y en sombra abajo y a la derecha,
  * como las tarjetas escarchadas.
  *
- * EN OSCURO NO ES CARMIN SATURADO. Sobre ciruela profunda un bloque de #9E1B32 chocaba
- * con el tema; ahi el volumen va en vino hacia la ciruela y el carmin queda en el
+ * EN OSCURO NO ES CARMIN SATURADO. Sobre gris casi negro un bloque de #9E1B32 chocaba
+ * con el tema; ahi el volumen va en vino hacia el gris y el carmin queda en el
  * boton. Contraste del texto medido en `contrast.test.ts` sobre los extremos, con el
  * brillo encima (D-28).
  */
@@ -76,9 +77,9 @@ export const hero = {
   },
   dark: {
     focus: '#5E1A2C',
-    edge: '#241220',
-    rim: 'rgba(245, 235, 241, 0.22)',
-    shade: 'rgba(23, 16, 25, 0.5)',
+    edge: '#1C1C1E',
+    rim: 'rgba(242, 242, 243, 0.22)',
+    shade: 'rgba(9, 9, 10, 0.5)',
   },
   sheen: 'rgba(254, 254, 253, 0.1)',
 } as const;
@@ -109,26 +110,26 @@ export const paperLight = {
 } as const;
 
 /**
- * Tema oscuro. Es la hoja vista en ciruela, no un monitor.
+ * Tema oscuro. Es la hoja vista de noche, no un monitor.
  *
- * Misma familia cromatica —ciruela y carmin apagado— con tinta clara sobre
- * fondo ciruela profundo. Nunca verde de fosforo: ese color pertenece al mundo
+ * Grises neutros, sin tinte morado, con tinta clara y el carmin solo de
+ * detalle. Nunca verde de fosforo: ese color pertenece al mundo
  * de la telemetria y usarlo aqui fingiria que la senal viene de un monitor
  * cuando en realidad se digitalizo de papel.
  */
 export const paperDark = {
-  canvas: identity.plum,
+  canvas: identity.night,
   /** En oscuro el extremo ya era el lienzo, asi que plano y con atmosfera coinciden. */
-  canvasFlat: identity.plum,
-  surface: '#31233A',
+  canvasFlat: identity.night,
+  surface: '#1C1C1E',
   /** El trazado se invierte con el tema: tinta clara sobre fondo oscuro. */
-  ink: '#F5EBF1',
-  /** 1.84:1 contra la superficie, igualado al 1.82:1 del tema claro. */
-  edge: '#61476E',
-  gridFine: '#4A3348',
-  gridBold: '#67465C',
-  textHigh: '#F5EBF1',
-  textLow: '#B9A4BC',
+  ink: '#F2F2F3',
+  /** Filo neutro de las superficies opacas. */
+  edge: '#4A4A4F',
+  gridFine: '#3A2228',
+  gridBold: '#5A2B36',
+  textHigh: '#F2F2F3',
+  textLow: '#8E8E93',
   /** Aqui el latido es mas claro que su fondo: es un resplandor. */
   bloom: '#E0728C',
 } as const;
@@ -169,7 +170,7 @@ export const trace = {
  * en curso y rojo para fallido, y son exactamente los colores de la jerarquia de
  * alarma de la IEC 60601-1-8. Ensenar aqui que verde es "bien" es un aprendizaje
  * que el usuario se lleva a la pantalla donde verde significa "paciente estable".
- * Estos tonos salen de la propia paleta: tinta, ciruela, carmin y gris.
+ * Estos tonos salen de la propia paleta: tinta, carmin y grises.
  *
  * NUNCA VAN SOLOS (§12.3). Analizando y fallido tienen casi la misma luminosidad
  * —1,09:1 entre ellos en los dos temas— y solo los separa el tono, que alguien
@@ -189,10 +190,10 @@ export const studyTone = {
     failed: '#9E1B32',
   },
   dark: {
-    waiting: '#B9A4BC',
-    sending: '#B9A4BC',
-    analyzing: '#D9B3D6',
-    ready: '#F5EBF1',
+    waiting: '#A1A1A6',
+    sending: '#A1A1A6',
+    analyzing: '#C7C7CC',
+    ready: '#F2F2F3',
     failed: '#F4A0AE',
   },
 } as const;
@@ -237,8 +238,8 @@ export const gap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
  * Sale de la maqueta aprobada (fondo «brillo arriba», con la correccion de
  * claro): un gris rosado suave con un unico resplandor carmin arriba al centro,
  * y encima vidrio blanco con filo blanco y sombra suave, que se separa del
- * fondo por luminancia y no por un contorno oscuro. En oscuro, ciruela casi negra con el mismo
- * resplandor algo mas fuerte y vidrio apenas insinuado.
+ * fondo por luminancia y no por un contorno oscuro. En oscuro, grises neutros casi
+ * negros, sin tinte morado, con un resplandor carmin y vidrio gris translucido.
  *
  * - `ground*` y `glow*` solo los consume el fondo.
  * - `glass` es la tarjeta y `glassStrong` lo que se toca (campos, opciones, la
@@ -506,13 +507,12 @@ export const motion = { micro: 200, card: 350, screen: 500 } as const;
 /**
  * Velos oscuros sobre contenido en vivo.
  *
- * Derivados de la ciruela de la identidad en lugar de un negro arbitrario, para
- * que el oscurecimiento comparta tinte con la paleta y no introduzca un gris
- * ajeno.
+ * Derivados de la noche de la identidad, un gris neutro casi negro, para que
+ * el oscurecimiento no tina de morado la foto que queda debajo.
  */
 export const scrim = {
-  soft: 'rgba(23, 16, 25, 0.35)',
-  strong: 'rgba(23, 16, 25, 0.62)',
+  soft: 'rgba(9, 9, 10, 0.35)',
+  strong: 'rgba(9, 9, 10, 0.62)',
 } as const;
 
 /** Opacidades reutilizadas. Evita decimales sueltos por los estilos. */
@@ -633,9 +633,9 @@ export const size = {
  */
 export const glass = {
   tintLight: 'rgba(254, 254, 253, 0.55)',
-  tintDark: 'rgba(49, 35, 58, 0.68)',
+  tintDark: 'rgba(28, 28, 30, 0.72)',
   borderLight: 'rgba(252, 248, 244, 0.55)',
-  borderDark: 'rgba(245, 235, 241, 0.20)',
+  borderDark: 'rgba(255, 255, 255, 0.07)',
   /**
    * La burbuja que marca la pestana activa, dentro de la barra de vidrio.
    *
@@ -649,7 +649,7 @@ export const glass = {
    * que la regla 12.9 prohibe en superficies pequenas.
    */
   selectionLight: 'rgba(190, 74, 94, 0.13)',
-  selectionDark: 'rgba(245, 235, 241, 0.14)',
+  selectionDark: 'rgba(242, 242, 243, 0.14)',
   shadow: '#5A1C2E',
 } as const;
 
@@ -697,8 +697,8 @@ export const frost = {
   },
   // En oscuro la sombra usa el mismo filo que la barra de vidrio.
   dark: {
-    fill: 'rgba(49, 35, 58, 0.62)',
-    rim: 'rgba(245, 235, 241, 0.34)',
+    fill: 'rgba(28, 28, 30, 0.72)',
+    rim: 'rgba(255, 255, 255, 0.07)',
     edge: glass.borderDark,
   },
 } as const;
