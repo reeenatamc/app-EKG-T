@@ -4,6 +4,7 @@ import type { Session } from '@/auth/AuthService';
 import { authService } from '@/auth/service';
 import { useUploadQueue } from '@/capture/uploadQueue';
 import { useStudyNotes } from '@/ecg/notes';
+import { useTrial } from '@/trial/trialStore';
 
 /**
  * Estado de la sesion.
@@ -55,6 +56,7 @@ export const useSession = create<SessionState>((set) => ({
     // dueno; lo que no, se pierde, y por eso ajustes avisa antes de llegar aqui.
     useUploadQueue.getState().clearAll();
     useStudyNotes.getState().clearAll();
+    useTrial.getState().reset();
 
     set({ status: 'anonymous', session: null });
   },

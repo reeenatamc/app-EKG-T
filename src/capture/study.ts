@@ -58,6 +58,15 @@ export interface StudyMetadata {
    * resolucion nativa. Ver la cabecera de camera/homography.ts.
    */
   readonly quad: Quad;
+  /** Solo en modo prueba: la hoja numerada y las medidas de uso de esta captura. */
+  readonly trial?: {
+    readonly caseNumber: number;
+    readonly metrics: {
+      readonly captureSeconds: number;
+      readonly retakes: number;
+      readonly rotations: number;
+    };
+  };
 }
 
 export type StudyStatus = 'pending' | 'uploading' | 'failed' | 'uploaded';

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   runOnJS,
+  runOnUI,
   useAnimatedReaction,
   useSharedValue,
   type SharedValue,
@@ -61,13 +62,20 @@ export interface QuadCorners {
  * @param rect Rectangulo de destino.
  */
 function placeCorners(corners: CornerValues, rect: Rect): void {
-  const [r0, r1, r2, r3] = rectToQuad(rect);
+  const quad = rectToQuad(rect);
   const [topLeft, topRight, bottomRight, bottomLeft] = corners;
 
-  topLeft.value = r0;
-  topRight.value = r1;
-  bottomRight.value = r2;
-  bottomLeft.value = r3;
+  // EN EL HILO DE LA INTERFAZ. En el APK de produccion, escribir `.value` desde
+  // JavaScript no llegaba a los estilos animados: las cuatro esquinas se quedaban
+  // apiladas en el origen, invisibles, y el recorte salia de ancho cero
+  // («width must be > 0»). Escribirlas desde un worklet si llega.
+  runOnUI((q: Quad) => {
+    'worklet';
+    topLeft.value = q[0];
+    topRight.value = q[1];
+    bottomRight.value = q[2];
+    bottomLeft.value = q[3];
+  })(quad);
 }
 
 /**
@@ -78,9 +86,16 @@ function placeCorners(corners: CornerValues, rect: Rect): void {
  * @param to Rectangulo nuevo.
  */
 function remapCorners(corners: CornerValues, from: Rect, to: Rect): void {
-  for (const corner of corners) {
-    corner.value = remapPointBetweenRects(corner.value, from, to);
-  }
+  const moved = corners.map((corner) => remapPointBetweenRects(corner.value, from, to));
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+
+  runOnUI((q: Point[]) => {
+    'worklet';
+    topLeft.value = q[0] ?? topLeft.value;
+    topRight.value = q[1] ?? topRight.value;
+    bottomRight.value = q[2] ?? bottomRight.value;
+    bottomLeft.value = q[3] ?? bottomLeft.value;
+  })(moved);
 }
 
 /**
@@ -131,9 +146,18 @@ function usePlacement(corners: CornerValues, initial: Rect): () => void {
     placed.current = initial;
     if (previous === null) {
       placeCorners(corners, initial);
-      return;
+      // Segunda colocacion un instante despues: en el APK de produccion la
+      // primera a veces llega antes de que los tiradores esten montados y se
+      // quedaban todos en el origen, invisibles. Solo si nadie los ha movido.
+      const timer = setTimeout(() => {
+        if (sameRect(placed.current, initial)) {
+          placeCorners(corners, initial);
+        }
+      }, 350);
+      return () => clearTimeout(timer);
     }
     remapCorners(corners, previous, initial);
+    return undefined;
   }, [corners, initial]);
 
   return place;

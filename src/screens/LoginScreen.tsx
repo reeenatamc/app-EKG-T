@@ -74,6 +74,10 @@ export function LoginScreen() {
       <View style={styles.linksRow}>
         <AuthLink label={LOGIN_TEXT.forgot} onPress={() => router.push('/recover')} />
         <AuthLink label={LOGIN_TEXT.toRegister} onPress={() => router.push('/register')} />
+        <AuthLink
+          label="Participar en una prueba (tengo un código)"
+          onPress={() => router.push('/trial-join')}
+        />
       </View>
     </AuthScreenLayout>
   );

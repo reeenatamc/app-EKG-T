@@ -18,6 +18,7 @@ import { gap } from '@/design/tokens';
 import { type } from '@/design/type';
 import { useSafePadding } from '@/shell/safePadding';
 import { useGoBack } from '@/shell/useGoBack';
+import { TrialTrustCard } from '@/trial/TrialTrustCard';
 
 interface StudyDetailScreenProps {
   readonly studyId: string;
@@ -81,6 +82,7 @@ function StudyBody({ study, analysis }: StudyBodyProps) {
     <>
       <ClinicalDisclaimer />
       <AnalysisSection study={study} analysis={analysis} />
+      <TrialTrustCard study={study} analysis={analysis} />
       {analysis?.status === 'ready' ? (
         <StudyReportActions study={study} analysis={analysis} />
       ) : null}

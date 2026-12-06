@@ -5,6 +5,7 @@ import type { CapturedPhoto, PhotoSource } from '@/camera/capturePhoto';
 import { computeContainRect, type Rect, type Size } from '@/camera/framing';
 import {
   mapQuad,
+  quadBounds,
   rectToQuad,
   remapPointBetweenRects,
   scaleQuad,
@@ -246,7 +247,15 @@ function useReviewState(photo: CapturedPhoto): ReviewState {
       reset();
       setAdjusted(null);
     },
-    readInPhotoPixels: () => scaleQuad(translateQuadToOrigin(read(), displayed), 1 / scale),
+    // Si las esquinas leidas no tienen area (no llegaron a colocarse), se usa lo
+    // que la previa esta mostrando: el recorte ajustado o el marco de partida.
+    // Mejor enviar el marco entero que un recorte de ancho cero que no sale.
+    readInPhotoPixels: () => {
+      const current = read();
+      const usable = quadBounds(current).width > 8 && quadBounds(current).height > 8;
+      const quad = usable ? current : previewQuadOf(adjusted, initialRect, displayed);
+      return scaleQuad(translateQuadToOrigin(quad, displayed), 1 / scale);
+    },
   };
 }
 

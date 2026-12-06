@@ -16,6 +16,7 @@ import { ConfirmScreen } from '@/screens/ConfirmScreen';
 import { ReviewScreen } from '@/screens/ReviewScreen';
 import { useGoBack } from '@/shell/useGoBack';
 import { useTask } from '@/shell/useTask';
+import { useTrial } from '@/trial/trialStore';
 
 /**
  * Los tres pasos del flujo de captura.
@@ -49,7 +50,9 @@ type Stage =
  * @returns El paso activo del flujo de captura.
  */
 export function CaptureFlow() {
-  const [mount, setMount] = useState<MountId>(DEFAULT_MOUNT_ID);
+  // En modo prueba todas las hojas son 3x4 con tira de ritmo: se preselecciona.
+  const inTrial = useTrial((s) => s.active !== null);
+  const [mount, setMount] = useState<MountId>(inTrial ? 'rhythm-3x4' : DEFAULT_MOUNT_ID);
   const flow = useCaptureFlow();
   const { stage } = flow;
 
@@ -192,23 +195,31 @@ function useCaptureFlow(): CaptureFlowControls {
   const crop = useTask('[capture] no se pudo recortar');
   const addToQueue = useUploadQueue((state) => state.add);
   const [stage, setStage] = useState<Stage>({ kind: 'camera' });
+  const trial = useTrial();
 
   return {
     stage,
-    close: goBack,
+    close: () => {
+      trial.cancel();
+      goBack();
+    },
     isCropping: crop.isBusy,
     hasCropFailed: crop.hasFailed,
 
     capture: (photo) => setStage({ kind: 'review', photo }),
 
     discard: (photo) => {
+      trial.retake();
       discardCapture(photo);
       setStage({ kind: 'camera' });
     },
 
     // Comparte la tarea del recorte: las dos rehacen la imagen y no deben
     // solaparse. Si no sale, la foto de antes sigue en pantalla y lo dice.
-    rotate: (photo) => crop.run(() => rotateAndReview(photo, setStage)),
+    rotate: (photo) => {
+      trial.rotate();
+      crop.run(() => rotateAndReview(photo, setStage));
+    },
 
     // Si no sale no se avanza y no se pierde nada: la revision sigue en pantalla
     // con las esquinas donde estaban, y ahora ademas lo dice.
@@ -220,7 +231,11 @@ function useCaptureFlow(): CaptureFlowControls {
     },
 
     submit: (photo, image, draft) => {
-      addToQueue(submitStudy(image, draft, new Date()));
+      const sheet = trial.finish();
+      const finalDraft: StudyDraft = sheet
+        ? { ...draft, anonymousId: `HOJA-${sheet.caseNumber}`, trial: sheet }
+        : draft;
+      addToQueue(submitStudy(image, finalDraft, new Date()));
       discardCapture(photo);
       // El unico acierto que se confirma con vibracion en toda la aplicacion.
       // La pantalla se cierra en el mismo gesto, asi que sin esto el envio se

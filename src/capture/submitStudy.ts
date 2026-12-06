@@ -1,7 +1,7 @@
 import { createStudyId } from '@/capture/createStudyId';
 import type { PreparedImage } from '@/capture/prepareStudy';
 import { persistStudyImage } from '@/capture/studyFiles';
-import type { Calibration, QueuedStudy } from '@/capture/study';
+import type { Calibration, QueuedStudy, StudyMetadata } from '@/capture/study';
 import type { MountId } from '@/camera/mounts';
 
 /** Lo que el usuario decidio sobre el estudio antes de enviarlo. */
@@ -9,6 +9,7 @@ export interface StudyDraft {
   readonly mount: MountId;
   readonly calibration: Calibration;
   readonly anonymousId: string;
+  readonly trial?: StudyMetadata['trial'];
 }
 
 /**
@@ -43,6 +44,7 @@ export function submitStudy(
       mount: draft.mount,
       calibration: draft.calibration,
       quad: image.quad,
+      ...(draft.trial ? { trial: draft.trial } : {}),
     },
     status: 'pending',
     remoteId: null,

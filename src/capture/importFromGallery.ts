@@ -2,6 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { CROPPED_COMPRESSION } from '@/camera/captureConfig';
+import { MAX_CAPTURE_PIXELS } from '@/camera/pictureSize';
 import type { CapturedPhoto } from '@/camera/capturePhoto';
 
 /**
@@ -56,8 +57,20 @@ const INITIAL_INSET_RATIO = 0;
  * @param uri Imagen tal como la devolvio el selector.
  * @returns La imagen recodificada, con sus dimensiones.
  */
-async function recode(uri: string): Promise<{ uri: string; width: number; height: number }> {
-  const rendered = await ImageManipulator.manipulate(uri).renderAsync();
+async function recode(
+  uri: string,
+  width: number,
+  height: number,
+): Promise<{ uri: string; width: number; height: number }> {
+  // Una foto de 50 MP de la galeria pide la misma memoria que una de la camara:
+  // se baja al mismo techo antes de nada, por la misma razon (ver pictureSize.ts).
+  const area = width * height;
+  const context = ImageManipulator.manipulate(uri);
+  const scaled =
+    area > MAX_CAPTURE_PIXELS && width > 0
+      ? context.resize({ width: Math.floor(width * Math.sqrt(MAX_CAPTURE_PIXELS / area)) })
+      : context;
+  const rendered = await scaled.renderAsync();
 
   return rendered.saveAsync({ format: SaveFormat.JPEG, compress: CROPPED_COMPRESSION });
 }
@@ -85,7 +98,7 @@ export async function importFromGallery(): Promise<CapturedPhoto | null> {
     return null;
   }
 
-  const saved = await recode(asset.uri);
+  const saved = await recode(asset.uri, asset.width ?? 0, asset.height ?? 0);
 
   const insetX = saved.width * INITIAL_INSET_RATIO;
   const insetY = saved.height * INITIAL_INSET_RATIO;

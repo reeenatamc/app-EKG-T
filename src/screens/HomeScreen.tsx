@@ -20,6 +20,7 @@ import { font, type } from '@/design/type';
 import { AnimatedPressable, usePressMotion } from '@/design/usePressMotion';
 import { useAnalyses } from '@/ecg/analyses';
 import { displayNameFrom, greetingFor, longDate } from '@/shell/greeting';
+import { TrialBanner } from '@/trial/TrialBanner';
 import { useTabBarClearance } from '@/shell/useTabBarClearance';
 
 /** Cuantos estudios recientes caben en el inicio. El resto, en el historial. */
@@ -61,6 +62,7 @@ export function HomeScreen() {
         <Text accessibilityRole="header" style={[type.headline, { color: theme.textHigh }]}>
           {HOME_TEXT.title}
         </Text>
+        <TrialBanner />
         <HomeHero dateLabel={longDate(now)} />
         <ClinicalDisclaimer />
         <HomeStudies />
