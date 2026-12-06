@@ -66,7 +66,32 @@ export function Note({ text }: { readonly text: string }) {
   return <Text style={[type.small, styles.note, { color: theme.textLow }]}>{text}</Text>;
 }
 
+/**
+ * Aviso en linea de un formulario: que falta o que fallo.
+ *
+ * Texto en tinta, sin caja tenida. Se anuncia al lector de pantalla al aparecer.
+ *
+ * @param text Aviso, o nada para no pintar nada.
+ * @returns El aviso.
+ */
+export function InlineMessage({ text }: { readonly text: string | null }) {
+  const theme = useTheme();
+  if (text === null) {
+    return null;
+  }
+  return (
+    <Text
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={[type.textStrong, styles.message, { color: theme.textHigh }]}
+    >
+      {text}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
+  message: { marginVertical: gap.md, marginHorizontal: gap.xs },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

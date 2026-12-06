@@ -1,48 +1,132 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { Background } from '@/design/Background';
+import { FormField } from '@/components/ui/FormField';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Scale } from '@/components/ui/Rating';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader, ScreenTitle } from '@/components/ui/ScreenHeader';
+import { InlineMessage } from '@/components/ui/SectionHeader';
+import { TRIAL_SURVEY_TEXT as T } from '@/constants/trialText';
 import { useTheme } from '@/design/theme';
-import { gap, radius } from '@/design/tokens';
+import { gap, layout } from '@/design/tokens';
 import { type } from '@/design/type';
-import { useSafePadding } from '@/shell/safePadding';
+import {
+  answerFor,
+  missingQuestions,
+  surveyPages,
+  withAnswer,
+  type SurveyPage,
+} from '@/trial/surveyPaging';
 import { sendSurvey, TRIAL_FAILURE_TEXT } from '@/trial/trialApi';
 import { useTrial } from '@/trial/trialStore';
-import { LikertQuestion } from '@/trial/TrialUi';
 
 /**
- * Cuestionario final: SUS (Brooke, 1996), cuatro preguntas de confianza
- * adaptadas de Jian, Bisantz y Drury (2000) y un comentario libre. Los textos
- * vienen del servidor, para que la app y el analisis usen exactamente los mismos.
+ * Cuestionario final, UNA PREGUNTA POR PANTALLA: SUS (Brooke, 1996), cuatro
+ * preguntas de confianza adaptadas de Jian, Bisantz y Drury (2000) y un
+ * comentario libre al final.
+ *
+ * Antes iban todas en una sola pantalla larga. Paginado, cada frase se lee con
+ * calma y la escala queda siempre al alcance del pulgar. Las respuestas y el
+ * envio son los mismos: dos listas y el comentario, en una sola peticion al
+ * terminar. Los textos vienen del servidor, para que la app y el analisis usen
+ * exactamente las mismas frases.
+ *
+ * @returns La pantalla.
  */
 export function TrialSurveyScreen() {
   const router = useRouter();
-  const theme = useTheme();
-  const safe = useSafePadding(gap.lg, gap.xl);
+  const survey = useSurvey();
+  const page = survey.pages[survey.at] ?? { kind: 'comment' };
+  const back = survey.at === 0 ? () => router.back() : survey.previous;
+
+  return (
+    <Screen
+      header={<ScreenHeader onBack={back} label={T.counter(survey.at + 1, survey.pages.length)} />}
+      foot={<SurveyFoot page={page} survey={survey} />}
+    >
+      <ProgressBar value={(survey.at + 1) / survey.pages.length} />
+      <InlineMessage text={survey.error} />
+      {page.kind === 'comment' ? (
+        <CommentPage value={survey.comment} onChange={survey.setComment} />
+      ) : (
+        <QuestionPage
+          text={survey.textFor(page)}
+          value={survey.answer(page)}
+          onChange={(v) => survey.setAnswer(page, v)}
+        />
+      )}
+    </Screen>
+  );
+}
+
+type Survey = ReturnType<typeof useSurvey>;
+
+function SurveyFoot({ page, survey }: { readonly page: SurveyPage; readonly survey: Survey }) {
+  if (page.kind === 'comment') {
+    return <Button label={T.send} busy={survey.busy} onPress={() => void survey.submit()} />;
+  }
+  return <Button label={T.next} disabled={survey.answer(page) === null} onPress={survey.next} />;
+}
+
+/**
+ * Estado del cuestionario: pagina actual, respuestas y envio.
+ *
+ * @returns Lo que necesita la pantalla.
+ */
+function useSurvey() {
   const state = useTrial((s) => s.state);
-  const setTrial = useTrial((s) => s.set);
   const susItems = state?.susItems ?? [];
   const trustItems = state?.trustItems ?? [];
   const [sus, setSus] = useState<(number | null)[]>(susItems.map(() => null));
   const [trust, setTrust] = useState<(number | null)[]>(trustItems.map(() => null));
   const [comment, setComment] = useState('');
+  const [at, setAt] = useState(0);
+  const pages = surveyPages(susItems.length, trustItems.length);
+  const send = useSend(sus, trust, comment);
+
+  const setAnswer = (page: SurveyPage, value: number) => {
+    if (page.kind === 'sus') setSus((prev) => withAnswer(prev, page.index, value));
+    if (page.kind === 'trust') setTrust((prev) => withAnswer(prev, page.index, value));
+  };
+
+  return {
+    pages,
+    at,
+    next: () => setAt((i) => Math.min(i + 1, pages.length - 1)),
+    previous: () => setAt((i) => Math.max(i - 1, 0)),
+    answer: (page: SurveyPage) => answerFor(page, sus, trust),
+    setAnswer,
+    textFor: (page: SurveyPage) => questionText(page, susItems, trustItems),
+    comment,
+    setComment,
+    ...send,
+  };
+}
+
+/** Frase de una pagina, tal como la mando el servidor. */
+function questionText(
+  page: SurveyPage,
+  susItems: readonly string[],
+  trustItems: readonly string[],
+): string {
+  if (page.kind === 'comment') return '';
+  return (page.kind === 'sus' ? susItems : trustItems)[page.index] ?? '';
+}
+
+/** Envio de todas las respuestas juntas, como antes del paginado. */
+function useSend(sus: (number | null)[], trust: (number | null)[], comment: string) {
+  const router = useRouter();
+  const setTrial = useTrial((s) => s.set);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const missing = sus.filter((v) => v === null).length + trust.filter((v) => v === null).length;
-
   const submit = async () => {
-    if (missing > 0) {
-      const numbers = [...sus, ...trust]
-        .map((v, i) => (v === null ? i + 1 : null))
-        .filter((n): n is number => n !== null);
-      setError(
-        numbers.length === 1
-          ? `Falta responder la pregunta ${numbers[0]}.`
-          : `Faltan las preguntas ${numbers.slice(0, -1).join(', ')} y ${numbers[numbers.length - 1]}.`,
-      );
+    const missing = missingQuestions(sus, trust);
+    if (missing.length > 0) {
+      setError(T.missing(missing));
       return;
     }
     setBusy(true);
@@ -55,77 +139,62 @@ export function TrialSurveyScreen() {
     setTrial(result.value);
     router.replace('/trial');
   };
+  return { submit, busy, error };
+}
 
+interface QuestionProps {
+  readonly text: string;
+  readonly value: number | null;
+  readonly onChange: (value: number) => void;
+}
+
+function QuestionPage({ text, value, onChange }: QuestionProps) {
+  const theme = useTheme();
   return (
-    <Background>
-      <ScrollView
-        contentContainerStyle={[styles.content, safe]}
-        keyboardShouldPersistTaps="handled"
+    <View>
+      <Text
+        accessibilityRole="header"
+        style={[type.question, styles.question, { color: theme.textHigh }]}
       >
-        <Text style={[type.eyebrow, { color: theme.textLow }]}>Último paso</Text>
-        <Text style={[type.headline, { color: theme.textHigh }]}>¿Qué te pareció la app?</Text>
-        <Text style={[type.body, { color: theme.textLow }]}>
-          Marca de 1 a 5 qué tan de acuerdo estás con cada frase. No hay respuestas buenas ni malas.
-        </Text>
-
-        <Text style={[type.section, { color: theme.textHigh }]}>Uso de la app</Text>
-        {susItems.map((text, i) => (
-          <LikertQuestion
-            key={`s${i}`}
-            index={i + 1}
-            text={text}
-            value={sus[i] ?? null}
-            onChange={(v) => setSus((prev) => prev.map((p, j) => (j === i ? v : p)))}
-          />
-        ))}
-
-        <Text style={[type.section, { color: theme.textHigh }]}>Confianza en los resultados</Text>
-        {trustItems.map((text, i) => (
-          <LikertQuestion
-            key={`t${i}`}
-            index={susItems.length + i + 1}
-            text={text}
-            value={trust[i] ?? null}
-            onChange={(v) => setTrust((prev) => prev.map((p, j) => (j === i ? v : p)))}
-          />
-        ))}
-
-        <Text style={[type.section, { color: theme.textHigh }]}>¿Qué te costó más? (opcional)</Text>
-        <TextInput
-          value={comment}
-          onChangeText={setComment}
-          multiline
-          placeholder="Escribe aquí"
-          placeholderTextColor={theme.textLow}
-          style={[
-            styles.input,
-            type.body,
-            { color: theme.textHigh, borderColor: theme.edge, backgroundColor: theme.surface },
-          ]}
+        {text}
+      </Text>
+      <View style={styles.scale}>
+        <Scale
+          value={value}
+          onChange={onChange}
+          lowLabel={T.low}
+          highLabel={T.high}
+          accessibilityLabel={T.scale}
         />
+      </View>
+    </View>
+  );
+}
 
-        {error ? <Text style={[type.body, { color: theme.textHigh }]}>{error}</Text> : null}
-        <View style={styles.footer}>
-          <Button
-            label={busy ? 'Enviando…' : 'Enviar respuestas'}
-            variant="primary"
-            disabled={busy}
-            onPress={() => void submit()}
-          />
-        </View>
-      </ScrollView>
-    </Background>
+function CommentPage({
+  value,
+  onChange,
+}: {
+  readonly value: string;
+  readonly onChange: (v: string) => void;
+}) {
+  return (
+    <View style={styles.comment}>
+      <ScreenTitle title={T.commentTitle} subtitle={T.commentHint} />
+      <FormField
+        kind="text"
+        label={T.commentLabel}
+        value={value}
+        onChangeText={onChange}
+        placeholder={T.commentPlaceholder}
+        multiline
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: gap.xl, gap: gap.lg },
-  input: {
-    borderWidth: 1,
-    borderRadius: radius.tile,
-    padding: gap.lg,
-    minHeight: 100,
-    textAlignVertical: 'top',
-  },
-  footer: { paddingBottom: gap.xl },
+  question: { marginTop: layout.sectionTop + gap.md },
+  scale: { marginTop: layout.sectionTop + gap.md },
+  comment: { marginTop: layout.sectionTop, gap: gap.xl },
 });

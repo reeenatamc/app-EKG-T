@@ -44,6 +44,8 @@ interface FormFieldProps {
   readonly placeholder?: string;
   /** Texto con peso y espaciado, para un codigo como PRUEBA-UTPL. */
   readonly emphasis?: boolean;
+  /** Texto de varias lineas, como un comentario libre. */
+  readonly multiline?: boolean;
   /** Mayusculas automaticas; por defecto, las de su tipo. */
   readonly autoCapitalize?: TextInputProps['autoCapitalize'];
 }
@@ -83,18 +85,24 @@ function TextField(props: FormFieldProps) {
           value={value}
           onChangeText={onChangeText}
           placeholder={props.placeholder}
+          multiline={props.multiline}
           {...focusHandlers(setIsFocused)}
           placeholderTextColor={theme.textLow}
-          style={[
-            props.emphasis ? styles.emphasis : type.text,
-            styles.input,
-            { color: theme.textHigh },
-          ]}
+          style={[...inputStyle(props), { color: theme.textHigh }]}
         />
         {isSecret ? <RevealButton revealed={isRevealed} onToggle={setIsRevealed} /> : null}
       </View>
     </FieldFrame>
   );
+}
+
+/** Estilo del texto: con peso para un codigo, alto para un comentario. */
+function inputStyle({ emphasis, multiline }: FormFieldProps) {
+  return [
+    emphasis ? styles.emphasis : type.text,
+    styles.input,
+    multiline ? styles.multiline : null,
+  ];
 }
 
 /** Manejadores de foco que encienden y apagan el filo de tinta. */
@@ -217,6 +225,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
   },
   input: { flex: 1, minHeight: control.field - 2 * size.hairline, paddingVertical: gap.sm },
+  multiline: { minHeight: control.field * 2, textAlignVertical: 'top', paddingTop: inset.tile },
   emphasis: { ...type.button, letterSpacing: 0.6 },
   reveal: { minHeight: size.touchTarget, justifyContent: 'center', paddingLeft: gap.sm },
   codeRow: { flexDirection: 'row', gap: gap.sm, position: 'relative', marginVertical: gap.sm },
