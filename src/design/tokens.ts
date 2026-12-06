@@ -487,6 +487,9 @@ export const layout = {
   unlockBox: 120,
   unlockRadius: 36,
   unlockTop: 60,
+  /** Fecha bajo el saludo del inicio: sube hacia el saludo y deja aire debajo. */
+  dateTop: -10,
+  dateBottom: 18,
 } as const;
 
 /**

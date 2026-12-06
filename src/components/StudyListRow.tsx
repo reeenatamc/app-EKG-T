@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -10,53 +10,48 @@ import { studyActions } from '@/capture/studyActions';
 import { formatStudyDate } from '@/capture/studyDate';
 import { studyState, type StudyState } from '@/capture/studyState';
 import { useUploadQueue } from '@/capture/uploadQueue';
-import { Button } from '@/components/ui/Button';
 import { SwipeDeleteAction } from '@/components/SwipeDeleteAction';
+import { Button } from '@/components/ui/Button';
+import { EcgThumb } from '@/components/ui/EcgArt';
+import { ListRow, RowStatus } from '@/components/ui/List';
 import { MOUNT_COPY, QUEUE_TEXT, UPLOAD_FAILURE_COPY } from '@/constants/captureText';
+import { observationLabel } from '@/constants/labelsEs';
 import {
   ANALYSIS_FAILURE_COPY,
   DELETE_STUDY_TEXT,
   STATUS_DETAIL,
   STUDY_STATE_TEXT,
 } from '@/constants/studyText';
+import { gap } from '@/design/tokens';
 import { useAnalyses } from '@/ecg/analyses';
+import { variantForLabel } from '@/ecg/artPath';
 import type { EcgAnalysis } from '@/ecg/EcgAnalysisService';
-import { FrostCard } from '@/design/Frost';
-import { useTheme } from '@/design/theme';
-import { gap, radius, size, studyTone } from '@/design/tokens';
-import { font, type } from '@/design/type';
-import { AnimatedPressable, usePressMotion } from '@/design/usePressMotion';
+import { artSeed, headlineObservation } from '@/shell/studyList';
 
 interface StudyListRowProps {
   readonly study: QueuedStudy;
 }
 
 /**
- * Una fila del historial.
+ * Una fila de estudio dentro de una lista de vidrio del inicio o el historial.
  *
- * CERO VIDRIO AQUI DENTRO. Cada BlurView es una pasada de desenfoque sobre lo que
- * tiene detras, y en una lista que recicla filas al desplazarse eso se paga en
- * cada fotograma de cada fila visible. La barra de pestanas ya gasta el vidrio de
- * la pantalla.
+ * Delante, la hoja ilustrada del hallazgo principal (nunca la foto del
+ * usuario); en medio, el hallazgo o el formato y la fecha; detras, el estado en
+ * texto. Los que se pueden borrar se deslizan hacia la derecha, y un lector de
+ * pantalla tiene la misma accion en el menu de acciones.
  *
- * DESLIZAR HACIA LA DERECHA REVELA ELIMINAR, en lo que ya se envio y en lo que no
- * salio. Un estudio con lectura fallida no tenia ninguna salida: reintentar no
- * cambia el resultado de la misma imagen, y se quedaba estorbando para siempre.
- * Lo que se esta enviando no se desliza —lee su imagen en ese momento—, y lo que
- * espera turno tampoco, porque la cola puede cogerlo mientras se decide.
+ * CERO VIDRIO AQUI DENTRO: la fila vive en una tarjeta translucida y no pinta
+ * fondo propio, asi que no anade ninguna pasada de desenfoque por fila.
  *
- * El gesto no es la unica puerta: la fila ofrece eliminar como accion de
- * accesibilidad, porque un lector de pantalla no desliza.
- *
- * @param study Estudio de la fila.
- * @returns La fila del historial.
+ * @param props El estudio.
+ * @returns La fila.
  */
 export function StudyListRow({ study }: StudyListRowProps) {
   const actions = studyActions(study);
   const canDelete = actions.canDiscard || actions.canRemove;
 
   if (!canDelete) {
-    return <StudyCard study={study} canOpen={actions.canOpen} canRetry={actions.canRetry} />;
+    return <StudyRow study={study} canOpen={actions.canOpen} canRetry={actions.canRetry} />;
   }
 
   return (
@@ -68,7 +63,7 @@ export function StudyListRow({ study }: StudyListRowProps) {
         <SwipeDeleteAction progress={progress} onPress={() => confirmDelete(study, methods)} />
       )}
     >
-      <StudyCard
+      <StudyRow
         study={study}
         canOpen={actions.canOpen}
         canRetry={actions.canRetry}
@@ -78,16 +73,6 @@ export function StudyListRow({ study }: StudyListRowProps) {
   );
 }
 
-/**
- * Pregunta antes de eliminar, y dice que se pierde.
- *
- * El texto depende de si el estudio llego a enviarse: uno sin enviar se lleva la
- * unica copia de la foto, uno enviado solo desaparece de este telefono. Al
- * cancelar, la fila vuelve a su sitio.
- *
- * @param study Estudio a eliminar.
- * @param methods Control de la fila deslizada, o null si no se llego deslizando.
- */
 function confirmDelete(study: QueuedStudy, methods: SwipeableMethods | null): void {
   const close = () => methods?.close();
 
@@ -106,144 +91,66 @@ function confirmDelete(study: QueuedStudy, methods: SwipeableMethods | null): vo
   );
 }
 
-interface StudyCardProps {
+interface StudyRowProps {
   readonly study: QueuedStudy;
   readonly canOpen: boolean;
   readonly canRetry: boolean;
-  /** Eliminar sin deslizar, para lectores de pantalla. */
   readonly onDelete?: () => void;
 }
 
-/**
- * La tarjeta: el contenido, pulsable si hay detalle, y reintentar si el envio fallo.
- *
- * LA SUPERFICIE ES LA DE FUERA Y EL BOTON EL DE DENTRO. Un pulsable desactivado se
- * traga los toques de sus hijos, asi que la tarjeta es una vista y el pulsable va
- * dentro: el boton de reintentar de un estudio atascado sigue funcionando.
- */
-function StudyCard({ study, canOpen, canRetry, onDelete }: StudyCardProps) {
-  const retryStudy = useUploadQueue((state) => state.retryStudy);
+function StudyRow({ study, canOpen, canRetry, onDelete }: StudyRowProps) {
+  const router = useRouter();
   const analysis = useAnalyses((state) =>
     study.remoteId === null ? undefined : state.byStudy[study.remoteId],
   );
   const state = studyState(study.status, analysis);
+  const copy = rowCopy(study, analysis, state);
 
   return (
-    <FrostCard
+    <View
       accessibilityActions={
         onDelete === undefined ? undefined : [{ name: 'delete', label: DELETE_STUDY_TEXT.confirm }]
       }
       onAccessibilityAction={() => onDelete?.()}
     >
-      <StudyOpener study={study} analysis={analysis} state={state} canOpen={canOpen} />
-      {canRetry ? (
-        <View style={styles.retry}>
-          <Button label={QUEUE_TEXT.retry} onPress={() => retryStudy(study.id)} variant="primary" />
-        </View>
-      ) : null}
-    </FrostCard>
-  );
-}
-
-interface StudyOpenerProps {
-  readonly study: QueuedStudy;
-  readonly analysis: EcgAnalysis | undefined;
-  readonly state: StudyState;
-  readonly canOpen: boolean;
-}
-
-/**
- * El cuerpo de la tarjeta, pulsable solo si hay detalle que abrir.
- *
- * Cuando no lo hay es un bloque y no un boton desactivado: un boton en gris invita
- * a insistir, y un lector de pantalla lo anunciaria como control sin serlo.
- */
-function StudyOpener({ study, analysis, state, canOpen }: StudyOpenerProps) {
-  const label = `${MOUNT_COPY[study.metadata.mount].label}. ${STUDY_STATE_TEXT[state]}`;
-
-  if (!canOpen) {
-    return (
-      <View accessible accessibilityLabel={label} style={styles.opener}>
-        <RowContent study={study} analysis={analysis} state={state} />
-      </View>
-    );
-  }
-
-  return <OpenableRow study={study} analysis={analysis} state={state} label={label} />;
-}
-
-/** La tarjeta de un estudio que ya se puede abrir. */
-function OpenableRow({
-  study,
-  analysis,
-  state,
-  label,
-}: Omit<StudyOpenerProps, 'canOpen'> & { readonly label: string }) {
-  const router = useRouter();
-  const press = usePressMotion();
-
-  return (
-    <AnimatedPressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => router.push(`/study/${study.id}`)}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
-      style={[styles.opener, press.style]}
-    >
-      <RowContent study={study} analysis={analysis} state={state} />
-    </AnimatedPressable>
-  );
-}
-
-/**
- * Montaje y estado arriba; identificador y fecha debajo; la causa si fallo.
- *
- * EL MONTAJE ES EL TITULO Y EL IDENTIFICADOR VA DEBAJO. El identificador es una
- * cadena tecnica; lo que le dice al profesional que estudio es cada fila es el
- * tipo de registro y cuando se tomo. Identificador y fecha van en Inter, como el
- * resto del historial.
- */
-function RowContent({ study, analysis, state }: Omit<StudyOpenerProps, 'canOpen'>) {
-  const theme = useTheme();
-  const cause = failureCause(study, analysis, state);
-
-  return (
-    <>
-      <View style={styles.titleRow}>
-        <Text style={[type.body, styles.title, { color: theme.textHigh }]} numberOfLines={1}>
-          {MOUNT_COPY[study.metadata.mount].label}
-        </Text>
-        <StateBadge state={state} />
-      </View>
-      <Text style={[type.caption, { color: theme.textLow }]} numberOfLines={1}>
-        {study.metadata.anonymousId} · {formatStudyDate(study.metadata.capturedAt)}
-      </Text>
-      {cause === null ? null : (
-        <Text style={[type.caption, { color: theme.textLow }]} numberOfLines={2}>
-          {cause}
-        </Text>
-      )}
-    </>
-  );
-}
-
-/**
- * El estado: un punto y su nombre, en el tono del estado.
- *
- * El punto nunca va solo. Analizando y con error tienen casi la misma
- * luminosidad, y solo el texto los separa para quien no distingue el tono.
- */
-function StateBadge({ state }: { readonly state: StudyState }) {
-  const theme = useTheme();
-  const tone = studyTone[theme.mode === 'dark' ? 'dark' : 'light'][state];
-
-  return (
-    <View style={styles.badge}>
-      <View style={[styles.dot, { backgroundColor: tone }]} />
-      <Text style={[type.caption, { color: tone }]}>{STUDY_STATE_TEXT[state]}</Text>
+      <ListRow
+        title={copy.title}
+        subtitle={copy.subtitle}
+        leading={<EcgThumb variant={copy.variant} seed={artSeed(study.id)} />}
+        trailing={<RowStatus text={STUDY_STATE_TEXT[state]} ok={state === 'ready'} />}
+        accessibilityLabel={`${copy.title}. ${copy.subtitle}. ${STUDY_STATE_TEXT[state]}`}
+        onPress={canOpen ? () => router.push(`/study/${study.id}`) : undefined}
+      />
+      {canRetry ? <RetryAction studyId={study.id} /> : null}
     </View>
   );
+}
+
+function RetryAction({ studyId }: { readonly studyId: string }) {
+  const retryStudy = useUploadQueue((state) => state.retryStudy);
+  return (
+    <View style={styles.retry}>
+      <Button label={QUEUE_TEXT.retry} onPress={() => retryStudy(studyId)} variant="secondary" />
+    </View>
+  );
+}
+
+/**
+ * Titulo, linea de apoyo e imagen de la fila.
+ *
+ * Un estudio listo se titula con su hallazgo principal; el resto, con el
+ * formato de la hoja. La linea de apoyo es la fecha y, si fallo, el motivo.
+ */
+function rowCopy(study: QueuedStudy, analysis: EcgAnalysis | undefined, state: StudyState) {
+  const headline = headlineObservation(analysis);
+  const label = headline === null ? null : observationLabel(headline.label);
+  const date = formatStudyDate(study.metadata.capturedAt);
+  const cause = failureCause(study, analysis, state);
+  return {
+    title: label ?? MOUNT_COPY[study.metadata.mount].label,
+    subtitle: cause === null ? date : `${date} · ${cause}`,
+    variant: variantForLabel(label),
+  };
 }
 
 /**
@@ -272,12 +179,5 @@ function failureCause(
 }
 
 const styles = StyleSheet.create({
-  // El relleno vive en el pulsable y no en la tarjeta: asi el area tactil llega
-  // hasta el filo de la fila en lugar de dejar dieciseis puntos muertos.
-  opener: { minHeight: size.touchTarget, padding: gap.lg, gap: gap.sm },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: gap.md },
-  title: { flex: 1, fontFamily: font.medium },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: gap.xs },
-  dot: { width: gap.sm, height: gap.sm, borderRadius: radius.pill },
-  retry: { flexDirection: 'row', paddingHorizontal: gap.lg, paddingBottom: gap.lg },
+  retry: { flexDirection: 'row', paddingHorizontal: gap.lg, paddingBottom: gap.md },
 });
