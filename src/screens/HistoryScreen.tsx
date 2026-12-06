@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { studyState } from '@/capture/studyState';
 import { useQueueHydrated, useUploadQueue } from '@/capture/uploadQueue';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { AppTabBar } from '@/components/AppTabBar';
 import { ClinicalDisclaimer } from '@/components/ClinicalDisclaimer';
 import { Notice } from '@/components/Notice';
@@ -101,7 +101,7 @@ function EmptyHistory({ padding }: { readonly padding: ViewStyle }) {
       <Text style={[type.display, { color: theme.textHigh }]}>{HISTORY_TEXT.emptyTitle}</Text>
       <Text style={[type.body, { color: theme.textLow }]}>{HISTORY_TEXT.emptyBody}</Text>
       <View style={styles.action}>
-        <ActionButton
+        <Button
           label={HISTORY_TEXT.emptyAction}
           onPress={() => router.push('/capture')}
           variant="primary"
@@ -184,7 +184,7 @@ function StudyListHeader({
 
   return (
     <>
-      <ScreenHeader title={HISTORY_LIST_TEXT.title} size="headline" />
+      <ScreenHeader title={HISTORY_LIST_TEXT.title} />
       <View style={styles.headerNotice}>
         <ClinicalDisclaimer />
       </View>

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { Background } from '@/design/Background';
 import { useTheme } from '@/design/theme';
 import { gap, radius } from '@/design/tokens';
@@ -106,7 +106,7 @@ export function TrialSurveyScreen() {
 
         {error ? <Text style={[type.body, { color: theme.textHigh }]}>{error}</Text> : null}
         <View style={styles.footer}>
-          <ActionButton
+          <Button
             label={busy ? 'Enviando…' : 'Enviar respuestas'}
             variant="primary"
             disabled={busy}

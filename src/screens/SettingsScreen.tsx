@@ -1,5 +1,5 @@
 import { AccessibilitySettingsSection } from '@/components/AccessibilitySettingsSection';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { AppearanceSettingsSection } from '@/components/AppearanceSettingsSection';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import { ClinicalSettingsSection } from '@/components/ClinicalSettingsSection';
@@ -43,7 +43,7 @@ export function SettingsScreen() {
             action={SETTINGS_TEXT.pendingOnSignOut.action}
           />
         ) : null}
-        <ActionButton label={SETTINGS_TEXT.signOut} onPress={signOut} variant="secondary" />
+        <Button label={SETTINGS_TEXT.signOut} onPress={signOut} variant="secondary" />
       </SettingsSection>
     </AuthScreenLayout>
   );

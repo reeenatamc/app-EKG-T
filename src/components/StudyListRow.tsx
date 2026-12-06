@@ -10,7 +10,7 @@ import { studyActions } from '@/capture/studyActions';
 import { formatStudyDate } from '@/capture/studyDate';
 import { studyState, type StudyState } from '@/capture/studyState';
 import { useUploadQueue } from '@/capture/uploadQueue';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { SwipeDeleteAction } from '@/components/SwipeDeleteAction';
 import { MOUNT_COPY, QUEUE_TEXT, UPLOAD_FAILURE_COPY } from '@/constants/captureText';
 import {
@@ -138,11 +138,7 @@ function StudyCard({ study, canOpen, canRetry, onDelete }: StudyCardProps) {
       <StudyOpener study={study} analysis={analysis} state={state} canOpen={canOpen} />
       {canRetry ? (
         <View style={styles.retry}>
-          <ActionButton
-            label={QUEUE_TEXT.retry}
-            onPress={() => retryStudy(study.id)}
-            variant="primary"
-          />
+          <Button label={QUEUE_TEXT.retry} onPress={() => retryStudy(study.id)} variant="primary" />
         </View>
       ) : null}
     </FrostCard>

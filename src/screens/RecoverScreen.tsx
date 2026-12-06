@@ -7,7 +7,7 @@ import { useAuthAction } from '@/auth/useAuthAction';
 import { AuthLink } from '@/components/AuthLink';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import { ErrorNotice } from '@/components/ErrorNotice';
-import { FormField } from '@/components/FormField';
+import { FormField } from '@/components/ui/FormField';
 import { SubmitButton } from '@/components/SubmitButton';
 import { RECOVERY_TEXT } from '@/constants/authText';
 import { useTheme } from '@/design/theme';

@@ -8,7 +8,7 @@ import { useEnterApp } from '@/auth/useEnterApp';
 import { AuthLink } from '@/components/AuthLink';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import { ErrorNotice } from '@/components/ErrorNotice';
-import { FormField } from '@/components/FormField';
+import { FormField } from '@/components/ui/FormField';
 import { FORM_ICON_PATHS, FORM_ICON_VIEWBOX } from '@/components/icons/formIcons';
 import { LineIcon } from '@/components/icons/LineIcon';
 import { SubmitButton } from '@/components/SubmitButton';

@@ -1,4 +1,4 @@
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 
 interface SubmitButtonProps {
   readonly label: string;
@@ -10,7 +10,7 @@ interface SubmitButtonProps {
 /**
  * Boton principal de un formulario de acceso.
  *
- * Envuelve ActionButton para que las cinco pantallas de formulario no repitan
+ * Envuelve Button para que las cinco pantallas de formulario no repitan
  * la misma combinacion de variante y estado ocupado, y para que sea imposible
  * olvidarse de deshabilitarlo y permitir un doble envio.
  *
@@ -20,5 +20,5 @@ interface SubmitButtonProps {
  * @returns El boton de envio.
  */
 export function SubmitButton({ label, onPress, isBusy }: SubmitButtonProps) {
-  return <ActionButton label={label} onPress={onPress} variant="primary" disabled={isBusy} />;
+  return <Button label={label} onPress={onPress} variant="primary" disabled={isBusy} />;
 }

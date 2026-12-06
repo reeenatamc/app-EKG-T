@@ -2,7 +2,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { SegmentedOptionButton } from '@/components/SegmentedOption';
 import { useTheme } from '@/design/theme';
-import { gap, radius } from '@/design/tokens';
+import { control, shape, size } from '@/design/tokens';
+import { useReducedTransparency } from '@/design/a11y';
 
 export interface SegmentedOption<T> {
   readonly value: T;
@@ -35,6 +36,7 @@ export function SegmentedControl<T extends string | null>({
   accessibilityLabel,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  const isFlat = useReducedTransparency();
 
   return (
     <View
@@ -43,7 +45,12 @@ export function SegmentedControl<T extends string | null>({
       // La pista va HUNDIDA, en hueso en sombra, y el pulgar elevado encima. Es
       // la gramatica de un control segmentado de iOS y es lo que hace que se lea
       // como «una de estas», y no como tres botones sueltos.
-      style={[styles.group, { backgroundColor: theme.canvas }]}
+      style={[
+        styles.group,
+        isFlat
+          ? { backgroundColor: theme.solid, borderColor: theme.line }
+          : { backgroundColor: theme.glass, borderColor: theme.hairline },
+      ]}
     >
       {options.map((option) => (
         <SegmentedOptionButton
@@ -60,9 +67,9 @@ export function SegmentedControl<T extends string | null>({
 const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
-    padding: gap.xs,
-    borderRadius: radius.pill,
+    padding: control.segmentPad,
+    borderRadius: shape.segment,
     borderCurve: 'continuous',
-    gap: gap.xs,
+    borderWidth: size.hairline,
   },
 });

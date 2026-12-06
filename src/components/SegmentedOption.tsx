@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { playHaptic } from '@/design/haptics';
 import { useTheme } from '@/design/theme';
-import { gap, radius, size } from '@/design/tokens';
+import { control, gap, shape, size } from '@/design/tokens';
 import { type } from '@/design/type';
 
 interface SegmentedOptionButtonProps {
@@ -35,13 +35,19 @@ export function SegmentedOptionButton({ label, isActive, onPress }: SegmentedOpt
       accessibilityRole="radio"
       accessibilityState={{ selected: isActive }}
       accessibilityLabel={label}
+      hitSlop={control.segmentPad}
       onPress={() => {
         playHaptic('selection');
         onPress();
       }}
-      style={[styles.option, isActive ? { backgroundColor: theme.textHigh } : null]}
+      style={[
+        styles.option,
+        isActive
+          ? { backgroundColor: theme.glassStrong, borderColor: theme.hairline }
+          : styles.idle,
+      ]}
     >
-      <Text style={[type.caption, { color: isActive ? theme.canvas : theme.textHigh }]}>
+      <Text style={[type.textStrong, { color: isActive ? theme.textHigh : theme.textLow }]}>
         {label}
       </Text>
     </Pressable>
@@ -51,11 +57,13 @@ export function SegmentedOptionButton({ label, isActive, onPress }: SegmentedOpt
 const styles = StyleSheet.create({
   option: {
     flex: 1,
-    minHeight: size.touchTarget,
+    minHeight: control.segment,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: gap.xs,
-    borderRadius: radius.pill,
+    borderRadius: shape.segmentTile,
     borderCurve: 'continuous',
+    borderWidth: size.hairline,
   },
+  idle: { borderColor: 'transparent' },
 });

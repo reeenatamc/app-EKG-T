@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { Background } from '@/design/Background';
 import { useTheme } from '@/design/theme';
 import { gap } from '@/design/tokens';
@@ -41,7 +41,7 @@ export function CameraPermissionNotice({ title, body, action }: CameraPermission
 
         {action === null ? null : (
           <View style={styles.actionRow}>
-            <ActionButton label={action.label} onPress={action.onPress} variant="primary" />
+            <Button label={action.label} onPress={action.onPress} variant="primary" />
           </View>
         )}
       </View>

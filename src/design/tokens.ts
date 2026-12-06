@@ -430,6 +430,14 @@ export const control = {
   focusRing: 1.5,
 } as const;
 
+/** Rellenos finos del rediseno que no caen en la escala de `gap`. */
+export const inset = {
+  /** Separacion minima entre dos lineas de texto o un ajuste optico de un punto. */
+  hair: 2,
+  /** Relleno de las tarjetas elegibles y de las filas de lista. */
+  tile: 14,
+} as const;
+
 /** Margenes de composicion del rediseno. */
 export const layout = {
   /** Margen lateral de toda pantalla. */

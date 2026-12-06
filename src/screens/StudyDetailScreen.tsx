@@ -111,12 +111,7 @@ function StudyHeader({
 
   return (
     <View style={styles.header}>
-      <ScreenHeader
-        title={MOUNT_COPY[mount].label}
-        eyebrow={anonymousId}
-        onBack={onBack}
-        size="headline"
-      />
+      <ScreenHeader title={MOUNT_COPY[mount].label} eyebrow={anonymousId} onBack={onBack} />
       <Text style={[type.data, { color: theme.textLow }]}>
         {formatStudyDate(capturedAt, true)} · {calibration.speedMmPerSecond} mm/s ·{' '}
         {calibration.gainMmPerMillivolt} mm/mV

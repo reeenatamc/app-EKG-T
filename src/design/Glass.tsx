@@ -6,9 +6,7 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { useReducedTransparency } from '@/design/a11y';
 import { useBlurTarget } from '@/design/blurTarget';
 import { useTheme } from '@/design/theme';
-import { blur, glass, radius, size } from '@/design/tokens';
-
-const ANDROID_ELEVATION = 6;
+import { blur, radius, shape, size } from '@/design/tokens';
 
 /**
  * Lo que tarda el vidrio nativo en aparecer o apagarse, en segundos (la unidad de
@@ -38,7 +36,7 @@ function GlassSurface({ children, intensity, cornerRadius, style }: GlassSurface
   const base = [styles.base, { borderRadius: cornerRadius }];
 
   if (isFlat) {
-    const flat = { backgroundColor: theme.surface, borderColor: theme.gridBold };
+    const flat = { backgroundColor: theme.solidStrong, borderColor: theme.line };
     return <View style={[base, flat, style]}>{children}</View>;
   }
 
@@ -50,14 +48,11 @@ function GlassSurface({ children, intensity, cornerRadius, style }: GlassSurface
       // cae a "none" en silencio y el vidrio se queda en un tinte plano.
       blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
       blurTarget={blurTarget ?? undefined}
-      style={[base, { borderColor: isDark ? glass.borderDark : glass.borderLight }, style]}
+      style={[base, { borderColor: theme.hairline }, style]}
     >
       <View
         pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundColor: isDark ? glass.tintDark : glass.tintLight },
-        ]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.glassStrong }]}
       />
       {children}
     </BlurView>
@@ -170,6 +165,8 @@ interface GlassChromeProps extends GlassProps {
    * vidrio nativo; el desenfoque de expo-blur no tiene ese problema.
    */
   readonly visible?: boolean;
+  /** Radio de la forma. Por defecto el de la barra de pestanas: rectangulo, no pastilla. */
+  readonly cornerRadius?: number;
 }
 
 /**
@@ -186,19 +183,24 @@ interface GlassChromeProps extends GlassProps {
  * @param style Estilos adicionales del contenedor.
  * @returns El chrome de vidrio, u opaco si la transparencia esta reducida.
  */
-export function GlassChrome({ children, visible = true, style }: GlassChromeProps) {
+export function GlassChrome({
+  children,
+  visible = true,
+  style,
+  cornerRadius = shape.tabBar,
+}: GlassChromeProps) {
   const isFlat = useReducedTransparency();
 
   if (!isFlat && hasLiquidGlass()) {
     return (
-      <LiquidGlassSurface cornerRadius={radius.pill} visible={visible} style={style}>
+      <LiquidGlassSurface cornerRadius={cornerRadius} visible={visible} style={style}>
         {children}
       </LiquidGlassSurface>
     );
   }
 
   return (
-    <GlassSurface intensity={blur.chrome} cornerRadius={radius.pill} style={style}>
+    <GlassSurface intensity={blur.chrome} cornerRadius={cornerRadius} style={style}>
       {children}
     </GlassSurface>
   );
@@ -211,15 +213,8 @@ const styles = StyleSheet.create({
     // esquina redondeada.
     overflow: 'hidden',
     borderWidth: size.hairline,
+    // Sin sombra aqui: el recorte de `overflow` la cortaria en iOS. La sombra la
+    // pone el contenedor de cada pieza con `glassShadow`.
     borderCurve: 'continuous',
-    ...Platform.select({
-      ios: {
-        shadowColor: glass.shadow,
-        shadowOpacity: 0.1,
-        shadowRadius: 20,
-        shadowOffset: { width: 0, height: 8 },
-      },
-      android: { elevation: ANDROID_ELEVATION },
-    }),
   },
 });

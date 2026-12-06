@@ -2,42 +2,35 @@ import { StyleSheet, Text } from 'react-native';
 
 import { TabIcon } from '@/components/icons/TabIcon';
 import type { TabIconName } from '@/components/icons/tabIcons';
-import { useTheme } from '@/design/theme';
+import { Icon } from '@/components/ui/Icon';
 import { playHaptic } from '@/design/haptics';
-import { AnimatedPressable, usePressMotion } from '@/design/usePressMotion';
-import { brand, gap, radius, size } from '@/design/tokens';
+import { useTheme } from '@/design/theme';
+import { control, gap, inset, shape, size } from '@/design/tokens';
 import { type } from '@/design/type';
+import { AnimatedPressable, usePressMotion } from '@/design/usePressMotion';
 
 interface TabBarItemProps {
   readonly label: string;
   readonly icon: TabIconName;
   readonly onPress: () => void;
   readonly isActive: boolean;
-  readonly expanded: boolean;
-  readonly width: number;
-  /**
-   * `tab` para una seccion, `button` para una accion. Capturar es lo segundo: no
-   * cambia de seccion, abre la camara.
-   */
-  readonly role: 'tab' | 'button';
 }
 
-/** La sección activa muestra su nombre; con texto ampliado, todas lo muestran. */
-export function TabBarItem(props: TabBarItemProps) {
-  const { label, icon, onPress, isActive, role, expanded, width } = props;
+/**
+ * Pestana de la barra: icono y etiqueta, en tinta si esta activa y en gris si no.
+ *
+ * @param props Etiqueta, icono, estado y accion.
+ * @returns La pestana.
+ */
+export function TabBarItem({ label, icon, onPress, isActive }: TabBarItemProps) {
   const theme = useTheme();
   const press = usePressMotion();
-  // EN OSCURO, TINTA CLARA Y NO CARMIN. Sobre la burbuja del tema oscuro el carmin
-  // medía 1.24:1: la pestaña activa era la unica que no se leia. El unico texto
-  // que aguanta el peor fondo bajo ese vidrio es `textHigh` (4.84:1, fijado en
-  // `contrast.test.ts`); la seleccion la sigue diciendo la burbuja.
-  const activeColor = theme.mode === 'dark' ? theme.textHigh : brand.carmine;
-  const color = isActive ? activeColor : theme.textLow;
+  const color = isActive ? theme.textHigh : theme.textLow;
 
   return (
     <AnimatedPressable
-      accessibilityRole={role}
-      accessibilityState={role === 'tab' ? { selected: isActive } : undefined}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive }}
       accessibilityLabel={label}
       onPress={() => {
         playHaptic('selection');
@@ -45,26 +38,66 @@ export function TabBarItem(props: TabBarItemProps) {
       }}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      style={[styles.item, expanded && styles.horizontal, { width }, press.style]}
+      style={[styles.item, press.style]}
     >
       <TabIcon name={icon} color={color} />
-      {!expanded || isActive ? (
-        <Text style={[type.caption, styles.label, { color }]}>{label}</Text>
-      ) : null}
+      <Text numberOfLines={1} style={[type.tab, { color }]}>
+        {label}
+      </Text>
+    </AnimatedPressable>
+  );
+}
+
+/**
+ * El boton de capturar en el centro de la barra: cuadrado solido con la camara.
+ *
+ * No es una pestana: abre la camara a pantalla completa.
+ *
+ * @param label Etiqueta accesible.
+ * @param onPress Abre la captura.
+ * @returns El boton.
+ */
+export function CaptureTab({
+  label,
+  onPress,
+}: {
+  readonly label: string;
+  readonly onPress: () => void;
+}) {
+  const theme = useTheme();
+  const press = usePressMotion();
+
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        playHaptic('selection');
+        onPress();
+      }}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      style={[styles.capture, { backgroundColor: theme.primary }, press.style]}
+    >
+      <Icon name="camera" color={theme.onPrimary} size={control.icon + inset.hair} />
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { lineHeight: size.tabLabelLineHeight, flexShrink: 1, textAlign: 'center' },
-  horizontal: { flexDirection: 'row', gap: gap.sm },
   item: {
-    minHeight: size.tabHeight,
+    minWidth: control.tabCapture + gap.md,
+    minHeight: size.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: gap.sm,
-    paddingHorizontal: gap.xs,
-    borderRadius: radius.pill,
-    gap: gap.xs,
+    gap: inset.hair,
+  },
+  capture: {
+    width: control.tabCapture,
+    height: control.tabCapture,
+    borderRadius: shape.control,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

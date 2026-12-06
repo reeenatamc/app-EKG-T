@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/design/theme';
 import { type } from '@/design/type';
 import { useTrial } from '@/trial/trialStore';
@@ -32,11 +32,7 @@ export function TrialBanner() {
           ? 'Ya completaste la prueba. ¡Gracias!'
           : `Llevas ${state.completed} de ${state.total} hojas.`}
       </Text>
-      <ActionButton
-        label="Ir a mis hojas"
-        variant="primary"
-        onPress={() => router.push('/trial')}
-      />
+      <Button label="Ir a mis hojas" variant="primary" onPress={() => router.push('/trial')} />
     </TrialCard>
   );
 }

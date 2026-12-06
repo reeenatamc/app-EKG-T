@@ -16,13 +16,13 @@ import { useTilt, type Tilt } from '@/camera/useTilt';
 import { useGalleryImport, type GalleryImport } from '@/capture/useGalleryImport';
 import { CameraMessages } from '@/components/CameraMessages';
 import { CaptureControls } from '@/components/CaptureControls';
-import { IconButton } from '@/components/IconButton';
+import { IconButton } from '@/components/ui/IconButton';
 import { FramingGuide } from '@/components/FramingGuide';
 import { MountChips } from '@/components/MountChips';
 import { TiltIndicator } from '@/components/TiltIndicator';
 import { CAMERA_TEXT } from '@/constants/captureText';
 import { playHaptic } from '@/design/haptics';
-import { gap, paperDark, scrim, size } from '@/design/tokens';
+import { gap, paperDark, size } from '@/design/tokens';
 
 interface CameraScreenProps {
   readonly onCaptured: (photo: CapturedPhoto) => void;
@@ -145,13 +145,7 @@ function TopBar({ mount, onMountChange, onClose }: Omit<CameraChromeProps, 'stag
 
   return (
     <View style={[styles.top, { paddingTop: insets.top + gap.md }]}>
-      <IconButton
-        icon="close"
-        label={CAMERA_TEXT.closeLabel}
-        onPress={onClose}
-        color={paperDark.textHigh}
-        background={scrim.strong}
-      />
+      <IconButton icon="close" label={CAMERA_TEXT.closeLabel} onPress={onClose} tone="camera" />
       <View style={styles.mounts}>
         <MountChips value={mount} onChange={onMountChange} />
       </View>

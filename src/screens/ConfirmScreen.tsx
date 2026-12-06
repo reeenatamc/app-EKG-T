@@ -6,9 +6,9 @@ import type { MountId } from '@/camera/mounts';
 import { useQualityReport } from '@/camera/useQualityReport';
 import type { PreparedImage } from '@/capture/prepareStudy';
 import { normalizeAnonymousId, STANDARD_CALIBRATION, type Calibration } from '@/capture/study';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { CalibrationFields } from '@/components/CalibrationFields';
-import { FormField } from '@/components/FormField';
+import { FormField } from '@/components/ui/FormField';
 import { KeyboardLift } from '@/components/KeyboardLift';
 import { MountPicker } from '@/components/MountPicker';
 import { QualityReport } from '@/components/QualityReport';
@@ -71,7 +71,7 @@ export function ConfirmScreen({ image, mount, suggestedId, onBack, onSubmit }: C
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title={CONFIRM_TEXT.title} size="headline" />
+        <ScreenHeader title={CONFIRM_TEXT.title} />
 
         <Thumbnail uri={image.uri} />
 
@@ -132,7 +132,7 @@ function ConfirmActions({ canSubmit, onBack, onSubmit }: ConfirmActionsProps) {
   return (
     <View style={styles.actions}>
       <View style={styles.row}>
-        <ActionButton
+        <Button
           label={CONFIRM_TEXT.submit}
           variant="primary"
           disabled={!canSubmit}
@@ -140,7 +140,7 @@ function ConfirmActions({ canSubmit, onBack, onSubmit }: ConfirmActionsProps) {
         />
       </View>
       <View style={styles.row}>
-        <ActionButton label={CONFIRM_TEXT.back} onPress={onBack} variant="secondary" />
+        <Button label={CONFIRM_TEXT.back} onPress={onBack} variant="secondary" />
       </View>
     </View>
   );
@@ -199,6 +199,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: gap.xl, gap: gap.xl },
   thumbnail: { height: THUMBNAIL_HEIGHT, borderRadius: radius.tile },
   actions: { gap: gap.md },
-  // En fila aunque vaya solo: ActionButton crece con flex, y en columna creceria en alto.
+  // En fila aunque vaya solo: Button crece con flex, y en columna creceria en alto.
   row: { flexDirection: 'row' },
 });

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useOnboardingSteps } from '@/auth/useOnboardingSteps';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { AuthLink } from '@/components/AuthLink';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import {
@@ -49,7 +49,7 @@ export function OnboardingScreen() {
       title={step?.title ?? ''}
       eyebrow={`PASO 0${stepIndex + 1} DE 0${stepCount}`}
       footer={
-        <ActionButton
+        <Button
           label={isLastStep ? ONBOARDING_TEXT.start : ONBOARDING_TEXT.next}
           onPress={advance}
           variant="primary"

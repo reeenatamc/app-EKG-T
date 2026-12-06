@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { HOME_TEXT } from '@/constants/shellText';
 import { cardShadow } from '@/design/elevation';
 import { useTheme, type Theme } from '@/design/theme';
@@ -35,11 +35,11 @@ export function HomeHero({ dateLabel }: HomeHeroProps) {
       <Text style={[type.section, { color: brand.onCarmine }]}>{HOME_TEXT.heroTitle}</Text>
       <Text style={[type.caption, { color: brand.onCarmine }]}>{HOME_TEXT.newStudyHint}</Text>
       <View style={styles.row}>
-        <ActionButton
-          icon="plus"
+        <Button
+          icon="camera"
           label={HOME_TEXT.newStudy}
           onPress={() => router.push('/capture')}
-          variant="onBrand"
+          variant="primary"
         />
       </View>
     </View>

@@ -1,85 +1,29 @@
-import { StyleSheet, Text, View } from 'react-native';
-
-import { IconButton } from '@/components/IconButton';
-import { NAV_TEXT } from '@/constants/shellText';
-import { useTheme } from '@/design/theme';
-import { gap } from '@/design/tokens';
-import { type } from '@/design/type';
+import { ScreenHeader as HeaderRow, ScreenTitle } from '@/components/ui/ScreenHeader';
 
 interface ScreenHeaderProps {
-  /** Titular de la pantalla. Tres o cuatro palabras, en display. */
   readonly title: string;
-  /**
-   * Etiqueta auxiliar sobre el titular.
-   *
-   * Solo cuando lleva informacion real —el paso de un proceso, el destino de un
-   * codigo—. Repetir aqui el nombre de la pantalla seria decoracion.
-   */
   readonly eyebrow?: string;
-  /**
-   * Salida de la pantalla.
-   *
-   * Solo la pasan las pantallas que se apilan encima de otra. Los tres destinos
-   * de la barra de pestanas no la llevan: ahi no se ha entrado desde ningun
-   * sitio, y un boton de volver que lleva a una pestana hermana convierte una
-   * navegacion plana en un laberinto.
-   */
   readonly onBack?: () => void;
-  /**
-   * `display` en las pantallas de entrada, `headline` en las de trabajo. Ver
-   * `type.headline`.
-   */
-  readonly size?: 'display' | 'headline';
-  /** Una linea de apoyo bajo el titular, en cuerpo de texto atenuado. */
   readonly subtitle?: string;
+  /** Etiqueta de paso a la derecha de la fila de cabecera. */
+  readonly label?: string;
 }
 
-/** Cabecera compartida de acceso, captura y estudio, con salida accesible. */
-export function ScreenHeader({
-  title,
-  eyebrow,
-  onBack,
-  size = 'display',
-  subtitle,
-}: ScreenHeaderProps) {
-  const theme = useTheme();
-
+/**
+ * Cabecera completa: la fila con el boton de volver y el titular debajo.
+ *
+ * Atajo sobre `ui/ScreenHeader` para las pantallas que solo necesitan eso.
+ *
+ * @param props Titular, antetitulo, salida, linea de apoyo y etiqueta de paso.
+ * @returns La cabecera.
+ */
+export function ScreenHeader({ title, eyebrow, onBack, subtitle, label }: ScreenHeaderProps) {
   return (
-    <View style={styles.header}>
-      {onBack === undefined ? null : <BackButton onPress={onBack} />}
-      {eyebrow === undefined ? null : (
-        <Text style={[type.eyebrow, { color: theme.textLow }]}>{eyebrow}</Text>
+    <>
+      {onBack === undefined && label === undefined ? null : (
+        <HeaderRow onBack={onBack} label={label} />
       )}
-      <Text accessibilityRole="header" style={[type[size], { color: theme.textHigh }]}>
-        {title}
-      </Text>
-      {subtitle === undefined ? null : (
-        <Text style={[type.body, { color: theme.textLow }]}>{subtitle}</Text>
-      )}
-    </View>
+      <ScreenTitle title={title} eyebrow={eyebrow} subtitle={subtitle} />
+    </>
   );
 }
-
-/** La salida de una pantalla apilada, pegada al borde izquierdo del titular. */
-function BackButton({ onPress }: { readonly onPress: () => void }) {
-  const theme = useTheme();
-
-  return (
-    <View style={styles.backSlot}>
-      <IconButton
-        icon="back"
-        label={NAV_TEXT.back}
-        onPress={onPress}
-        color={theme.textHigh}
-        background={theme.surface}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  header: { gap: gap.sm, marginBottom: gap.sm },
-  // Sin esto el boton se estira al ancho del bloque: un circulo de cuarenta y
-  // cuatro puntos convertido en una pastilla de trescientos.
-  backSlot: { alignSelf: 'flex-start' },
-});

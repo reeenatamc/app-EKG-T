@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import type { QueuedStudy } from '@/capture/study';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { MeasurementList } from '@/components/MeasurementList';
 import { ObservationList } from '@/components/ObservationList';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -153,7 +153,7 @@ function ReadingBasis({ basis, isShown, onToggle }: ReadingBasisProps) {
       </Text>
       {/* En fila, como el de reintentar: a ancho completo pesaria mas que la lectura. */}
       <View style={styles.basisAction}>
-        <ActionButton
+        <Button
           label={isShown ? STUDY_TEXT.hideBasis : STUDY_TEXT.showBasis}
           onPress={onToggle}
           variant="secondary"
@@ -320,7 +320,7 @@ function FailureCard({ studyId, analysis }: { studyId: string | null; analysis: 
 
       {studyId === null || !isWorthRetrying(analysis.failure) ? null : (
         <View style={styles.failureAction}>
-          <ActionButton
+          <Button
             label={STUDY_TEXT.retryAnalysis}
             onPress={() => retry(studyId)}
             variant="primary"

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { QueuedStudy } from '@/capture/study';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import type { EcgAnalysis } from '@/ecg/EcgAnalysisService';
 import { useTheme } from '@/design/theme';
 import { type } from '@/design/type';
@@ -54,7 +54,7 @@ export function TrialTrustCard({
           Vuelve a «Mis hojas» y tómala de nuevo: hoja entera, más recta, con buena luz y las 4
           esquinas en el papel.
         </Text>
-        <ActionButton
+        <Button
           label="Volver a mis hojas"
           variant="primary"
           onPress={() => router.replace('/trial')}
@@ -94,7 +94,7 @@ export function TrialTrustCard({
       </Text>
       {error ? <Text style={[type.caption, { color: theme.textHigh }]}>{error}</Text> : null}
       {done ? (
-        <ActionButton
+        <Button
           label="Listo, volver a mis hojas"
           variant="primary"
           onPress={() => router.replace('/trial')}

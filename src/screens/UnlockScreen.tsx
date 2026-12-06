@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 
 import { useBiometricUnlock } from '@/auth/useBiometricUnlock';
 import { usePasswordFallback } from '@/auth/usePasswordFallback';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
 import { UNLOCK_TEXT } from '@/constants/authText';
 import { useTheme } from '@/design/theme';
@@ -31,8 +31,8 @@ export function UnlockScreen() {
       title={UNLOCK_TEXT.title}
       footer={
         <>
-          <ActionButton label={UNLOCK_TEXT.unlock} onPress={attempt} variant="primary" />
-          <ActionButton
+          <Button label={UNLOCK_TEXT.unlock} onPress={attempt} variant="primary" />
+          <Button
             label={UNLOCK_TEXT.usePassword}
             onPress={fallBackToPassword}
             variant="secondary"

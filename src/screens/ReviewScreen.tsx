@@ -13,9 +13,9 @@ import {
   type Quad,
 } from '@/camera/quad';
 import { useQuadCorners, type CornerValues } from '@/camera/useQuadCorners';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { CornerHandles } from '@/components/CornerHandles';
-import { IconButton } from '@/components/IconButton';
+import { IconButton } from '@/components/ui/IconButton';
 import { Notice } from '@/components/Notice';
 import { PerspectivePreview } from '@/components/PerspectivePreview';
 import { REVIEW_TEXT } from '@/constants/captureText';
@@ -151,13 +151,7 @@ function ReviewHeader({
         <Text style={[type.caption, { color: theme.textLow }]}>{copy.hint}</Text>
       </View>
       {onRotate === null ? null : (
-        <IconButton
-          icon="rotate"
-          label={REVIEW_TEXT.rotate}
-          onPress={onRotate}
-          color={theme.textHigh}
-          background={theme.surface}
-        />
+        <IconButton icon="refresh" label={REVIEW_TEXT.rotate} onPress={onRotate} />
       )}
     </View>
   );
@@ -368,7 +362,7 @@ interface ReviewActionsProps {
  * ahi no se impide nada, solo se evita que dos toques seguidos lancen dos
  * recortes de la misma foto.
  *
- * CADA BOTON VA EN UNA FILA, tambien el de reiniciar que va solo. ActionButton se
+ * CADA BOTON VA EN UNA FILA, tambien el de reiniciar que va solo. Button se
  * reparte el espacio con flex, y suelto en esta columna se repartia el ALTO con la
  * foto: salia como un ovalo que ocupaba media pantalla.
  *
@@ -395,8 +389,8 @@ function ReviewActions({
       ) : null}
 
       <View style={styles.actions}>
-        <ActionButton label={REVIEW_TEXT.discard} onPress={onDiscard} variant="secondary" />
-        <ActionButton
+        <Button label={REVIEW_TEXT.discard} onPress={onDiscard} variant="secondary" />
+        <Button
           label={REVIEW_TEXT.continueAction}
           onPress={onConfirm}
           variant="primary"
@@ -404,7 +398,7 @@ function ReviewActions({
         />
       </View>
       <View style={styles.actions}>
-        <ActionButton label={resetLabel} onPress={onReset} variant="secondary" />
+        <Button label={resetLabel} onPress={onReset} variant="secondary" />
       </View>
     </>
   );

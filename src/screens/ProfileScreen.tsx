@@ -50,7 +50,7 @@ export function ProfileScreen() {
           { paddingTop: insets.top + gap.xl, paddingBottom: insets.bottom + tabClearance },
         ]}
       >
-        <ScreenHeader title={PROFILE_TEXT.title} size="headline" />
+        <ScreenHeader title={PROFILE_TEXT.title} />
         <ProfileIdentity session={session} />
         <ProfileActivity />
         <ProfilePreferences />

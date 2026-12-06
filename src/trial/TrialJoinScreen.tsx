@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useSession } from '@/auth/session';
 import { AuthScreenLayout } from '@/components/AuthScreenLayout';
-import { FormField } from '@/components/FormField';
+import { FormField } from '@/components/ui/FormField';
 import { SubmitButton } from '@/components/SubmitButton';
 import { useTheme } from '@/design/theme';
 import { gap } from '@/design/tokens';

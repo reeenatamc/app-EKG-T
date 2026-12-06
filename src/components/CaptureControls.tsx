@@ -3,10 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { QuarterTurn } from '@/camera/turn';
-import { IconButton } from '@/components/IconButton';
+import { IconButton } from '@/components/ui/IconButton';
 import { ShutterButton } from '@/components/ShutterButton';
 import { CAMERA_TEXT } from '@/constants/captureText';
-import { gap, paperDark, scrim, size } from '@/design/tokens';
+import { gap, size } from '@/design/tokens';
 
 interface CaptureControlsProps {
   readonly isReady: boolean;
@@ -56,8 +56,7 @@ export function CaptureControls({
           icon="gallery"
           label={CAMERA_TEXT.fromGallery}
           onPress={onImport}
-          color={paperDark.textHigh}
-          background={scrim.strong}
+          tone="camera"
         />
       </View>
       <ShutterButton onPress={onShutter} busy={isCapturing} disabled={!isReady} />

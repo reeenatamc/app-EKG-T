@@ -79,6 +79,6 @@ describe('salidas de pantalla', () => {
   it('la cabecera solo dibuja la salida cuando se la pasan', () => {
     // Si el guardia desapareciera, las tres pestanas se llenarian de botones de
     // volver sin que ningun test de arriba fallara: ellas no pasan `onBack`.
-    expect(read('src/components/ScreenHeader.tsx')).toMatch(/onBack === undefined \? null :/);
+    expect(read('src/components/ui/ScreenHeader.tsx')).toMatch(/onBack === undefined \? null :/);
   });
 });

@@ -19,6 +19,7 @@ export const TAB_TEXT = {
  */
 export const NAV_TEXT = {
   back: 'Volver',
+  close: 'Cerrar',
 } as const;
 
 /**

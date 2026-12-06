@@ -4,7 +4,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Calibration } from '@/capture/study';
-import { IconButton } from '@/components/IconButton';
+import { IconButton } from '@/components/ui/IconButton';
 import { LeadTrace } from '@/components/LeadTrace';
 import { MeasuringGrid } from '@/components/MeasuringGrid';
 import { STUDY_TEXT } from '@/constants/studyText';
@@ -72,13 +72,7 @@ function ZoomHeader({ lead, calibration, onClose }: ZoomHeaderProps) {
           {STUDY_TEXT.zoomSquare}: {seconds} s × {millivolts} mV
         </Text>
       </View>
-      <IconButton
-        icon="close"
-        label={STUDY_TEXT.zoomClose}
-        onPress={onClose}
-        color={theme.textHigh}
-        background={theme.surface}
-      />
+      <IconButton icon="close" label={STUDY_TEXT.zoomClose} onPress={onClose} />
     </View>
   );
 }

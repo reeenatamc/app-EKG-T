@@ -1,5 +1,5 @@
 import { TAB_TEXT } from '@/constants/shellText';
-import { gap, size } from '@/design/tokens';
+import { control, gap, size } from '@/design/tokens';
 
 /**
  * Geometria de la barra de pestanas y de su burbuja.
@@ -91,9 +91,17 @@ export function tabSpan(unit: number, wide: boolean): number {
   return unit * (wide ? 2 : 1);
 }
 
-/** Reserva para icono y dos líneas de etiqueta con el tamaño de texto del sistema. */
+/**
+ * Sitio que deja el contenido de una pestana debajo de su ultima fila: la barra
+ * flotante, su separacion de la barra de gestos y un respiro. La zona del
+ * sistema la suma quien llama.
+ *
+ * Con el texto del sistema agrandado la etiqueta crece, y la barra con ella.
+ *
+ * @param fontScale Escala de texto del sistema.
+ * @returns Puntos de relleno inferior.
+ */
 export function tabBarClearance(fontScale: number): number {
-  const labelHeight = size.tabLabelLineHeight * Math.max(fontScale, 1) * 2;
-  const contentHeight = Math.max(size.tabHeight, size.tabIcon + labelHeight + gap.sm * 2 + gap.xs);
-  return contentHeight + gap.xs * 2 + size.hairline * 2 + gap.sm + gap.lg;
+  const labelGrowth = size.tabLabelLineHeight * Math.max(0, fontScale - 1);
+  return control.tabBar + labelGrowth + gap.sm + gap.xl;
 }

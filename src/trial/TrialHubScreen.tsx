@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSession } from '@/auth/session';
 import type { QueuedStudy } from '@/capture/study';
 import { useUploadQueue } from '@/capture/uploadQueue';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { Background } from '@/design/Background';
 import { useTheme } from '@/design/theme';
 import { gap } from '@/design/tokens';
@@ -45,7 +45,7 @@ export function TrialHubScreen() {
       <Background>
         <View style={[styles.content, safe]}>
           <Text style={[type.headline, { color: theme.textHigh }]}>Cargando tus hojas…</Text>
-          <ActionButton
+          <Button
             label="Ir al inicio"
             variant="secondary"
             onPress={() => router.replace('/home')}
@@ -109,7 +109,7 @@ export function TrialHubScreen() {
             <Text style={[type.caption, { color: theme.textLow }]}>
               Último paso: 15 preguntas cortas, unos 3 minutos.
             </Text>
-            <ActionButton
+            <Button
               label="Responder el cuestionario"
               variant="primary"
               onPress={() => router.push('/trial-survey')}
@@ -123,7 +123,7 @@ export function TrialHubScreen() {
             <Text style={[type.caption, { color: theme.textLow }]}>
               Ya completaste la prueba. Puedes cerrar la app.
             </Text>
-            <ActionButton
+            <Button
               label="Cerrar sesión"
               variant="secondary"
               onPress={() => void close().then(() => router.replace('/login'))}
@@ -157,7 +157,7 @@ function SheetRow({
     status = '✓ Lista';
     if (local)
       action = (
-        <ActionButton label="Ver resultado" variant="secondary" onPress={() => onOpen(local.id)} />
+        <Button label="Ver resultado" variant="secondary" onPress={() => onOpen(local.id)} />
       );
   } else if (uploading) {
     status =
@@ -167,35 +167,31 @@ function SheetRow({
     // Primero lo que cree el estudiante, a ciegas; despues el resultado.
     action = local ? (
       !sheet.guessGiven ? (
-        <ActionButton
+        <Button
           label="¿Qué crees que es? Responde y mira el resultado"
           variant="primary"
           onPress={() => onGuess(local.id)}
         />
       ) : (
-        <ActionButton
+        <Button
           label="Ver resultado y calificar"
           variant="primary"
           onPress={() => onOpen(local.id)}
         />
       )
     ) : (
-      <ActionButton label="Tomar foto de nuevo" variant="secondary" onPress={onShoot} />
+      <Button label="Tomar foto de nuevo" variant="secondary" onPress={onShoot} />
     );
   } else if (sheet.status === 'failed') {
     status =
       'La app no pudo leer esta foto. Tómala de nuevo, más recta y con las esquinas bien marcadas.';
-    action = <ActionButton label="Tomar foto de nuevo" variant="primary" onPress={onShoot} />;
+    action = <Button label="Tomar foto de nuevo" variant="primary" onPress={onShoot} />;
   } else if (sheet.studyId !== null) {
     status = 'Analizando… (20 a 40 segundos)';
   } else {
     status = 'Pendiente';
     action = (
-      <ActionButton
-        label={`Fotografiar hoja ${sheet.number}`}
-        variant="primary"
-        onPress={onShoot}
-      />
+      <Button label={`Fotografiar hoja ${sheet.number}`} variant="primary" onPress={onShoot} />
     );
   }
 

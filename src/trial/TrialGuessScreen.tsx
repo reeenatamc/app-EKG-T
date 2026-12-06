@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { Background } from '@/design/Background';
 import { useTheme } from '@/design/theme';
 import { brand, gap, radius } from '@/design/tokens';
@@ -90,7 +90,7 @@ export function TrialGuessScreen() {
 
         {error ? <Text style={[type.body, { color: theme.textHigh }]}>{error}</Text> : null}
 
-        <ActionButton
+        <Button
           label={busy ? 'Guardando…' : 'Ver el resultado de la app'}
           variant="primary"
           disabled={busy}

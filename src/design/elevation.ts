@@ -72,23 +72,22 @@ export const chromeShadow: ViewStyle = Platform.select<ViewStyle>({
 const GLASS_ELEVATION = 2;
 
 /**
- * Sombra del vidrio del rediseno: muy baja y muy ancha, como en la maqueta
- * (0 1 2 y 0 10 28 con alfa de 6 y 9 %; iOS solo admite una, la ancha). En oscuro no hay sombra: sobre ciruela
- * casi negra no se ve y solo ensucia el filo.
+ * Sombra del vidrio del rediseno: baja y ancha, como en la maqueta. iOS solo
+ * admite una sombra por vista, asi que se toma la ancha (0 10 28 al 9 % en
+ * claro, 0 10 30 al 35 % de negro en oscuro). Android no deja elegir color ni
+ * forma: ahi es una elevacion minima.
  *
  * @param mode Tema en curso.
- * @returns La sombra por plataforma, o ninguna en oscuro.
+ * @returns La sombra por plataforma.
  */
 export function glassShadow(mode: 'light' | 'dark'): ViewStyle {
-  if (mode === 'dark') {
-    return {};
-  }
+  const kit = ui[mode];
 
   return Platform.select<ViewStyle>({
     ios: {
-      shadowColor: ui.light.shadow,
-      shadowOpacity: 0.09,
-      shadowRadius: 14,
+      shadowColor: kit.shadow,
+      shadowOpacity: mode === 'dark' ? 0.35 : 0.09,
+      shadowRadius: 15,
       shadowOffset: { width: 0, height: 10 },
     },
     android: { elevation: GLASS_ELEVATION },

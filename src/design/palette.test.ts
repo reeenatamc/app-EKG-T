@@ -27,15 +27,12 @@ const ROOTS = ['src', 'app'];
 
 /** Modulos que pueden rellenar con el carmin de marca. */
 const BRAND_FILL_ALLOWED = [
-  // Boton de accion principal: ocupa el ancho completo de la pantalla.
-  'src/components/ActionButton.tsx',
   // Boton de eliminar al deslizar una fila: ocupa el alto entero de la fila, y es
   // destructivo. Carmin de marca y no el rojo de alarma, reservado al paciente.
   'src/components/SwipeDeleteAction.tsx',
-  // Pestana activa. NO rellena: tine el icono y la etiqueta, que es la
-  // convencion de iOS para el acento y lo que §12.9 deja fuera de la
-  // prohibicion. El test de abajo comprueba que ahi no hay ningun relleno.
-  'src/components/TabBarItem.tsx',
+  // Con el rediseno, el boton principal es tinta solida y la pestana activa va en
+  // tinta: ninguno de los dos toca ya el carmin. El carmin de detalle es
+  // `theme.accent`, y su regla esta abajo.
 ];
 
 /** Modulos que pueden tocar la jerarquia de alarma de la IEC 60601-1-8. */
@@ -176,6 +173,17 @@ describe('regla de tamano de §12.9 — el carmin de marca no rellena elementos 
 
   it('`brand.edge` solo se usa como borde, nunca como relleno', () => {
     expect(filesMatching(/backgroundColor:\s*brand\.edge/)).toEqual([]);
+  });
+});
+
+describe('el carmin del rediseno es detalle, no relleno de boton', () => {
+  it('ni el boton ni el deslizador rellenan con `theme.accent` su superficie', () => {
+    // El deslizador si pinta el carmin, pero en el relleno que crece detras del
+    // pomo mientras se arrastra, no en la pista.
+    const button = SOURCES.find((file) => file.path === 'src/components/ui/Button.tsx');
+    expect(button?.code).not.toMatch(/theme\.accent/);
+    const swipe = SOURCES.find((file) => file.path === 'src/components/ui/SwipeButton.tsx');
+    expect(swipe?.code).toMatch(/styles\.track, \{ backgroundColor: theme\.primary \}/);
   });
 });
 

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { QueuedStudy } from '@/capture/study';
-import { ActionButton } from '@/components/ActionButton';
+import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/Notice';
 import { STUDY_TEXT } from '@/constants/studyText';
 import type { EcgAnalysis } from '@/ecg/EcgAnalysisService';
@@ -41,7 +41,7 @@ export function StudyReportActions({ study, analysis }: StudyReportActionsProps)
       ) : null}
 
       <View style={styles.actions}>
-        <ActionButton
+        <Button
           label={STUDY_TEXT.exportAction}
           onPress={() => task.run(() => exportReport(study, analysis, note))}
           variant="secondary"

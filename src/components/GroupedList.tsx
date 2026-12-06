@@ -1,10 +1,13 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Card } from '@/components/ui/Card';
+import { Toggle } from '@/components/ui/Toggle';
 
 import { FORM_ICON_PATHS, FORM_ICON_VIEWBOX } from '@/components/icons/formIcons';
 import { LineIcon } from '@/components/icons/LineIcon';
 import { useTheme } from '@/design/theme';
-import { gap, radius, size } from '@/design/tokens';
+import { gap, inset, size } from '@/design/tokens';
 import { type } from '@/design/type';
 
 /**
@@ -27,14 +30,14 @@ export function GroupedList({ children }: { readonly children: ReactNode }) {
   const rows = Children.toArray(children);
 
   return (
-    <View style={[styles.list, { backgroundColor: theme.surface, borderColor: theme.edge }]}>
+    <Card>
       {rows.map((row, index) => (
         <Fragment key={isValidElement(row) && row.key !== null ? row.key : index}>
-          {index === 0 ? null : <View style={[styles.divider, { backgroundColor: theme.edge }]} />}
+          {index === 0 ? null : <View style={[styles.divider, { backgroundColor: theme.line }]} />}
           {row}
         </Fragment>
       ))}
-    </View>
+    </Card>
   );
 }
 
@@ -51,8 +54,11 @@ export function GroupedInfoRow({ label, value, isFigure = false }: InfoRowProps)
 
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.row}>
-      <Text style={[type.body, styles.label, { color: theme.textHigh }]}>{label}</Text>
-      <Text style={[isFigure ? type.data : type.body, { color: theme.textLow }]} numberOfLines={1}>
+      <Text style={[type.textStrong, styles.label, { color: theme.textHigh }]}>{label}</Text>
+      <Text
+        style={[isFigure ? type.data : type.textStrong, { color: theme.textLow }]}
+        numberOfLines={1}
+      >
         {value}
       </Text>
     </View>
@@ -76,14 +82,8 @@ export function GroupedToggleRow({ label, value, onValueChange }: ToggleRowProps
 
   return (
     <View style={styles.row}>
-      <Text style={[type.body, styles.label, { color: theme.textHigh }]}>{label}</Text>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ true: theme.textHigh, false: theme.edge }}
-        thumbColor={theme.surface}
-      />
+      <Text style={[type.textStrong, styles.label, { color: theme.textHigh }]}>{label}</Text>
+      <Toggle accessibilityLabel={label} value={value} onValueChange={onValueChange} />
     </View>
   );
 }
@@ -102,9 +102,9 @@ export function GroupedControlRow({
 
   return (
     <View style={styles.stacked}>
-      <Text style={[type.body, { color: theme.textHigh }]}>{label}</Text>
+      <Text style={[type.textStrong, { color: theme.textHigh }]}>{label}</Text>
       {hint === undefined ? null : (
-        <Text style={[type.caption, { color: theme.textLow }]}>{hint}</Text>
+        <Text style={[type.small, { color: theme.textLow }]}>{hint}</Text>
       )}
       {children}
     </View>
@@ -135,18 +135,18 @@ export function GroupedLinkRow({ label, onPress, hint, leadsSomewhere = true }: 
       accessibilityLabel={label}
       accessibilityHint={hint}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed ? { backgroundColor: theme.canvas } : null]}
+      style={({ pressed }) => [styles.row, pressed ? { backgroundColor: theme.line } : null]}
     >
       <View style={styles.label}>
-        <Text style={[type.body, { color: theme.textHigh }]}>{label}</Text>
+        <Text style={[type.textStrong, { color: theme.textHigh }]}>{label}</Text>
         {hint === undefined ? null : (
-          <Text style={[type.caption, { color: theme.textLow }]}>{hint}</Text>
+          <Text style={[type.small, { color: theme.textLow }]}>{hint}</Text>
         )}
       </View>
       {leadsSomewhere ? (
         <LineIcon
           path={FORM_ICON_PATHS.chevron}
-          color={theme.textLow}
+          color={theme.mute}
           viewBox={FORM_ICON_VIEWBOX}
           side={size.fieldIcon}
         />
@@ -156,20 +156,14 @@ export function GroupedLinkRow({ label, onPress, hint, leadsSomewhere = true }: 
 }
 
 const styles = StyleSheet.create({
-  list: {
-    borderRadius: radius.tile,
-    borderCurve: 'continuous',
-    borderWidth: size.hairline,
-    overflow: 'hidden',
-  },
-  divider: { height: size.hairline, marginLeft: gap.lg },
+  divider: { height: size.hairline },
   row: {
     minHeight: size.touchTarget + gap.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: gap.md,
     paddingHorizontal: gap.lg,
-    paddingVertical: gap.sm,
+    paddingVertical: inset.tile,
   },
   stacked: { gap: gap.sm, paddingHorizontal: gap.lg, paddingVertical: gap.md },
   label: { flex: 1 },
