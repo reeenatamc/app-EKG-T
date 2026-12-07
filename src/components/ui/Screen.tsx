@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppTabBar } from '@/components/AppTabBar';
 import { KeyboardLift } from '@/components/KeyboardLift';
-import { Foot } from '@/components/ui/Foot';
+import { Foot, FootVeil } from '@/components/ui/Foot';
 import { Background } from '@/design/Background';
+import { useTheme } from '@/design/theme';
 import { gap, layout } from '@/design/tokens';
 import { useTabBarClearance } from '@/shell/useTabBarClearance';
 
@@ -49,7 +50,9 @@ export function Screen({
   const [footHeight, setFootHeight] = useState(0);
   const tabClearance = useTabBarClearance();
   const bottom = bottomRoom(foot !== undefined, tabBar, footHeight, tabClearance) + insets.bottom;
-  const chrome = chromeFor(foot, tabBar, setFootHeight);
+  const theme = useTheme();
+  const tabVeil = { height: insets.bottom + tabClearance * 0.6, color: theme.groundBottom };
+  const chrome = chromeFor(foot, tabBar, setFootHeight, tabVeil);
 
   return (
     <KeyboardLift>
@@ -99,11 +102,26 @@ function bottomRoom(hasFoot: boolean, tabBar: boolean, footHeight: number, tabCl
   return tabBar ? tabClearance : gap.xl;
 }
 
-function chromeFor(foot: ReactNode, tabBar: boolean, onHeight: (h: number) => void) {
+function chromeFor(
+  foot: ReactNode,
+  tabBar: boolean,
+  onHeight: (h: number) => void,
+  veil: { readonly height: number; readonly color: string },
+) {
   if (foot !== undefined) {
     return <Foot onHeight={onHeight}>{foot}</Foot>;
   }
-  return tabBar ? <AppTabBar /> : undefined;
+  if (!tabBar) {
+    return undefined;
+  }
+  // El mismo velo que el pie: sin el, el texto que se desplaza asomaba entre la
+  // barra de pestanas y los botones del sistema.
+  return (
+    <>
+      <FootVeil height={veil.height} color={veil.color} />
+      <AppTabBar />
+    </>
+  );
 }
 
 const styles = StyleSheet.create({

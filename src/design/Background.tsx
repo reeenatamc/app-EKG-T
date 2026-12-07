@@ -1,10 +1,17 @@
 import { BlurTargetView } from 'expo-blur';
 import { useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { GlowBackground } from '@/design/GlowBackground';
 import { BlurTargetContext } from '@/design/blurTarget';
 import { useTheme } from '@/design/theme';
+
+/**
+ * Objetivo del desenfoque. En Android el vidrio es un tinte sin desenfoque (ver
+ * `Glass`), asi que no hace falta que `BlurTargetView` fotografie la pantalla
+ * en cada fotograma: una vista normal ahorra ese trabajo y bateria.
+ */
+const Target = Platform.OS === 'android' ? View : BlurTargetView;
 
 interface BackgroundProps {
   readonly children: ReactNode;
@@ -46,11 +53,11 @@ export function Background({ children, chrome }: BackgroundProps) {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.groundBottom }]} onLayout={onLayout}>
-      <BlurTargetView ref={blurTarget} style={styles.target}>
+      <Target ref={blurTarget} style={styles.target}>
         <CanvasFill color={theme.groundBottom} />
         {layout.width === 0 ? null : <GlowBackground {...layout} />}
         {children}
-      </BlurTargetView>
+      </Target>
 
       {chrome === undefined ? null : (
         <BlurTargetContext.Provider value={blurTarget}>{chrome}</BlurTargetContext.Provider>

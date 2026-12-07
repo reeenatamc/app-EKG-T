@@ -220,7 +220,7 @@ export const ui = {
   dark: {
     groundTop: '#0E0E0F',
     groundBottom: '#09090A',
-    glow: 'rgba(158, 27, 50, 0.3)',
+    glow: 'rgba(158, 27, 50, 0.16)',
     glowClear: 'rgba(158, 27, 50, 0)',
     textHigh: '#F2F2F3',
     textLow: '#8E8E93',

@@ -40,13 +40,19 @@ function GlassSurface({ children, intensity, cornerRadius, style }: GlassSurface
     return <View style={[base, flat, style]}>{children}</View>;
   }
 
+  // En Android el desenfoque de expo-blur (dimezis) dibuja la captura del fondo
+  // desplazada: dentro de cada tarjeta aparecia un rectangulo mas claro. Sobre un
+  // fondo de degradado suave el desenfoque no aporta nada visible, asi que alli
+  // el vidrio es un tinte translucido con su filo, mas limpio y mas barato.
+  if (Platform.OS === 'android') {
+    const tint = { backgroundColor: theme.glassStrong, borderColor: theme.hairline };
+    return <View style={[base, tint, style]}>{children}</View>;
+  }
+
   return (
     <BlurView
       intensity={intensity}
       tint={blurTint(isDark)}
-      // En Android el desenfoque no ocurre sin metodo y sin objetivo: expo-blur
-      // cae a "none" en silencio y el vidrio se queda en un tinte plano.
-      blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
       blurTarget={blurTarget ?? undefined}
       style={[base, { borderColor: theme.hairline }, style]}
     >

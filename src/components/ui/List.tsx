@@ -102,7 +102,9 @@ function RowBody({ title, subtitle, leading, trailing, chevron, danger, plain }:
           {title}
         </Text>
         {subtitle === undefined ? null : (
-          <Text style={[type.small, { color: theme.textLow }]}>{subtitle}</Text>
+          <Text numberOfLines={2} style={[type.small, { color: theme.textLow }]}>
+            {subtitle}
+          </Text>
         )}
       </View>
       {trailing}

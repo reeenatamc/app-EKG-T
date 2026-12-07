@@ -62,7 +62,7 @@ export function Foot({ children, onHeight }: FootProps) {
  * @param color Color del fondo en la parte de abajo (hex de seis cifras).
  * @returns El velo, o nada mientras no se haya medido la barra.
  */
-function FootVeil({ height, color }: { readonly height: number; readonly color: string }) {
+export function FootVeil({ height, color }: { readonly height: number; readonly color: string }) {
   if (height <= 0) {
     return null;
   }
