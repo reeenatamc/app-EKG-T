@@ -167,6 +167,7 @@ interface GestureInput {
 }
 
 function swipeGesture({ x, travel, isOff, reduceMotion, complete }: GestureInput) {
+  const threshold = swipe.threshold;
   return Gesture.Pan()
     .enabled(!isOff)
     .activeOffsetX([-8, 8])
@@ -174,7 +175,7 @@ function swipeGesture({ x, travel, isOff, reduceMotion, complete }: GestureInput
       x.value = clampDrag(event.translationX, travel.value);
     })
     .onEnd(() => {
-      if (isConfirmed(x.value, travel.value)) {
+      if (isConfirmed(x.value, travel.value, threshold)) {
         runOnJS(complete)();
       } else {
         x.value = reduceMotion ? 0 : withSpring(0, spring);
@@ -212,9 +213,10 @@ interface LabelProps {
 }
 
 function SwipeLabel({ x, travel, text, done }: LabelProps) {
+  const labelFade = swipe.labelFade;
   const theme = useTheme();
   const style = useAnimatedStyle(() => ({
-    opacity: done ? 1 : labelOpacity(swipeProgress(x.value, travel.value)),
+    opacity: done ? 1 : labelOpacity(swipeProgress(x.value, travel.value), labelFade),
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.labelBox, style]}>

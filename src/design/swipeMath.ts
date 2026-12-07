@@ -1,11 +1,12 @@
-import { swipe } from '@/design/tokens';
-
 /**
  * Aritmetica del boton de deslizar para confirmar.
  *
  * Modulo puro: el umbral y el desvanecido se fijan con pruebas en vez de a ojo
  * sobre un telefono. Cada funcion lleva la directiva `worklet` porque el gesto
  * las llama desde el hilo de interfaz.
+ *
+ * Los valores de los tokens se pasan como argumento: un worklet no ve las
+ * importaciones del modulo, solo lo que captura el componente que lo llama.
  */
 
 /**
@@ -56,11 +57,7 @@ export function swipeProgress(x: number, travel: number): number {
  * @param threshold Fraccion que confirma.
  * @returns Cierto si confirma.
  */
-export function isConfirmed(
-  x: number,
-  travel: number,
-  threshold: number = swipe.threshold,
-): boolean {
+export function isConfirmed(x: number, travel: number, threshold: number): boolean {
   'worklet';
   return travel > 0 && swipeProgress(x, travel) >= threshold;
 }
@@ -72,7 +69,7 @@ export function isConfirmed(
  * @param fadeAt Fraccion a la que ya no se ve.
  * @returns Opacidad de 0 a 1.
  */
-export function labelOpacity(progress: number, fadeAt: number = swipe.labelFade): number {
+export function labelOpacity(progress: number, fadeAt: number): number {
   'worklet';
   return Math.max(0, 1 - progress / fadeAt);
 }
