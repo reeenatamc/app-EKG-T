@@ -78,7 +78,7 @@ function ArtCanvas({ width, height, variant, seed, large, beats }: CanvasProps) 
   return (
     <Canvas style={StyleSheet.absoluteFill}>
       <Rect x={0} y={0} width={width} height={height} color={theme.art.paper} />
-      <PaperGrid fine={paths.fine} bold={paths.bold} />
+      <PaperGrid fine={paths.fine} bold={paths.bold} art={theme.art} />
       <Path
         path={paths.trace}
         style="stroke"
@@ -91,13 +91,24 @@ function ArtCanvas({ width, height, variant, seed, large, beats }: CanvasProps) 
   );
 }
 
-/** Cuadricula fina y gruesa del papel. */
-export function PaperGrid({ fine, bold }: { readonly fine: ArtPath; readonly bold: ArtPath }) {
-  const theme = useTheme();
+interface PaperGridProps {
+  readonly fine: ArtPath;
+  readonly bold: ArtPath;
+  /** Colores del tema, leidos fuera del lienzo. */
+  readonly art: { readonly gridFine: string; readonly gridBold: string };
+}
+
+/**
+ * Cuadricula fina y gruesa del papel.
+ *
+ * Se monta dentro de un `Canvas` de Skia, que tiene su propio reconciliador y no
+ * ve los contextos de React: por eso no llama a `useTheme` y recibe los colores.
+ */
+export function PaperGrid({ fine, bold, art }: PaperGridProps) {
   return (
     <>
-      <Path path={fine} style="stroke" color={theme.art.gridFine} strokeWidth={ecgArt.fineStroke} />
-      <Path path={bold} style="stroke" color={theme.art.gridBold} strokeWidth={ecgArt.boldStroke} />
+      <Path path={fine} style="stroke" color={art.gridFine} strokeWidth={ecgArt.fineStroke} />
+      <Path path={bold} style="stroke" color={art.gridBold} strokeWidth={ecgArt.boldStroke} />
     </>
   );
 }

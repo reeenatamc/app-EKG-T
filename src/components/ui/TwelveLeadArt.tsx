@@ -59,7 +59,7 @@ function Sheet({ width, height, variant }: SheetProps) {
   return (
     <Canvas style={StyleSheet.absoluteFill}>
       <Rect x={0} y={0} width={width} height={height} color={theme.art.paper} />
-      <PaperGrid fine={paths.fine} bold={paths.bold} />
+      <PaperGrid fine={paths.fine} bold={paths.bold} art={theme.art} />
       <Path
         path={paths.trace}
         style="stroke"
