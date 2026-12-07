@@ -40,13 +40,13 @@ function GlassSurface({ children, intensity, cornerRadius, style }: GlassSurface
     return <View style={[base, flat, style]}>{children}</View>;
   }
 
-  // En Android el desenfoque de expo-blur (dimezis) dibuja la captura del fondo
-  // desplazada: dentro de cada tarjeta aparecia un rectangulo mas claro. Sobre un
-  // fondo de degradado suave el desenfoque no aporta nada visible, asi que alli
-  // el vidrio es un tinte translucido con su filo, mas limpio y mas barato.
+  // En Android no hay vidrio: superficie opaca con su filo. El desenfoque de
+  // expo-blur dibujaba la captura del fondo desplazada, y un tinte translucido
+  // deja ver a traves la sombra de `elevation`, que salia como rectangulos claros
+  // detras del texto de cada tarjeta.
   if (Platform.OS === 'android') {
-    const tint = { backgroundColor: theme.glassStrong, borderColor: theme.hairline };
-    return <View style={[base, tint, style]}>{children}</View>;
+    const solid = { backgroundColor: theme.solid, borderColor: theme.line };
+    return <View style={[base, solid, style]}>{children}</View>;
   }
 
   return (

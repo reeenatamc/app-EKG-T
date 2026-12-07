@@ -158,8 +158,8 @@ describe('texto sobre el vidrio del rediseno, en el peor punto del fondo', () =>
 
   it.each([
     ['claro: texto alto', ui.light.textHigh, lightCard, 16.98],
-    ['oscuro: texto alto', ui.dark.textHigh, darkCard, 15.21],
-    ['oscuro: texto bajo', ui.dark.textLow, darkCard, 5.22],
+    ['oscuro: texto alto', ui.dark.textHigh, darkCard, 15.53],
+    ['oscuro: texto bajo', ui.dark.textLow, darkCard, 5.33],
   ] as const)('%s mide %f:1', (_label, ink, card, expected) => {
     expect(round(contrastRatio(ink, card))).toBe(expected);
     expect(contrastRatio(ink, card)).toBeGreaterThanOrEqual(WCAG_TEXT_FLOOR);

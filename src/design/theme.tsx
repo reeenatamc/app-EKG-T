@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import { ecgArt, paperDark, paperLight, ui } from '@/design/tokens';
 import { useSettings, type ThemeMode } from '@/state/settings';
@@ -99,9 +99,28 @@ function buildTheme(mode: ThemeMode): Theme {
     surface: kit.solid,
     edge: kit.line,
     ...kit,
+    ...opaqueGlassOnAndroid(kit),
     art: mode === 'dark' ? ecgArt.dark : ecgArt.light,
     bloom: palette.bloom,
   };
+}
+
+/**
+ * En Android las superficies de vidrio son opacas.
+ *
+ * Android no desenfoca bien (expo-blur dibuja la captura desplazada) y la sombra
+ * de `elevation` se ve A TRAVES de un relleno translucido: en el telefono
+ * salian rectangulos claros detras del texto de cada tarjeta. Con el relleno
+ * opaco del mismo tono la tarjeta queda limpia y la sombra solo asoma por fuera.
+ *
+ * @param kit Colores del modo.
+ * @returns Los rellenos de vidrio a sustituir, o nada fuera de Android.
+ */
+function opaqueGlassOnAndroid(kit: { readonly solid: string; readonly solidStrong: string }) {
+  if (Platform.OS !== 'android') {
+    return {};
+  }
+  return { glass: kit.solid, glassStrong: kit.solidStrong };
 }
 
 interface ThemeProviderProps {
